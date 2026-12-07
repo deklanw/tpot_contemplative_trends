@@ -1,5 +1,10 @@
 # community-archive-viz
 
+> **Credit:** the data and the idea come from [@exgenesis](https://x.com/exgenesis)
+> and the [Community Archive](https://www.community-archive.org/)
+> ([TheExGenesis/community-archive](https://github.com/TheExGenesis/community-archive)).
+> See the [original post](https://x.com/exgenesis/status/2129698162315067513).
+
 Redesigns of the ranked top-eight area chart of TPOT's contemplative practices,
 drawn from the TPOT techniques remix pack.
 
