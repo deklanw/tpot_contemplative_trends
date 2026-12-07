@@ -1,5 +1,7 @@
 # community-archive-viz
 
+*Note: this is Fable 5.2 / Gemini 4 Neon / Astra 6.2 slop.*
+
 > **Credit:** the data and the idea come from [@exgenesis](https://x.com/exgenesis)
 > and the [Community Archive](https://www.community-archive.org/)
 > ([TheExGenesis/community-archive](https://github.com/TheExGenesis/community-archive)).
