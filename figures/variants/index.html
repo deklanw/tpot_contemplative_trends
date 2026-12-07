@@ -22,6 +22,8 @@ header.page { padding-top: 28px; }
 .stripe i:nth-child(3) { background: #C4841D; } .stripe i:nth-child(4) { background: #7A497A; }
 h1 { font-size: 27px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
 .lede { font-size: 14px; line-height: 1.5; color: var(--ink2); max-width: 900px; margin: 0 0 14px; }
+.lede a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--mute); text-underline-offset: 2px; }
+.lede a:hover { text-decoration-color: var(--ink); }
 nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; border-bottom: 1px solid var(--grid); }
 nav a { font-size: 12.5px; color: var(--ink2); text-decoration: none; padding: 4px 10px; border: 1px solid var(--grid); border-radius: 999px; background: #fff; }
 nav a:hover { border-color: var(--ink2); color: var(--ink); }
@@ -64,6 +66,8 @@ body.shot section.chart { padding-top: 18px; padding-bottom: 18px; }
   <p class="lede">Same data in every chart: share of contemplative voices in TPOT Core across 26 specific modalities,
   Jun 2019 to Aug 2026. The original ranks the top eight at every month, so a band breaks and jumps whenever its rank
   changes. Each variant below trades that away differently. Hover any chart for values.</p>
+  <p class="lede">Code and data:
+  <a href="https://github.com/deklanw/tpot_contemplative_trends">github.com/deklanw/tpot_contemplative_trends</a></p>
   <nav id="nav"></nav>
 </header>
 <main id="main"></main>
