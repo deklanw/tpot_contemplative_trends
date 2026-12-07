@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPOT contemplative practices: chart variants</title>
+<style>:root {
+  --bg: #FAF9F6; --ink: #0F172A; --ink2: #334155; --mute: #64748B; --grid: #E2DFD7;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: "Helvetica Neue", Helvetica, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.page, section.chart { width: 1228px; max-width: 100%; margin: 0 auto; padding: 0 24px; }
+header.page { padding-top: 28px; }
+.stripe { display: flex; gap: 2px; margin-bottom: 14px; }
+.stripe i { width: 22px; height: 7px; }
+.stripe i:nth-child(1) { background: #1B6B85; } .stripe i:nth-child(2) { background: #D15538; }
+.stripe i:nth-child(3) { background: #C4841D; } .stripe i:nth-child(4) { background: #7A497A; }
+h1 { font-size: 27px; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.01em; }
+.lede { font-size: 14px; line-height: 1.5; color: var(--ink2); max-width: 900px; margin: 0 0 14px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 0 12px; position: sticky; top: 0; background: var(--bg); z-index: 5; border-bottom: 1px solid var(--grid); }
+nav a { font-size: 12.5px; color: var(--ink2); text-decoration: none; padding: 4px 10px; border: 1px solid var(--grid); border-radius: 999px; background: #fff; }
+nav a:hover { border-color: var(--ink2); color: var(--ink); }
+section.chart { padding-top: 34px; padding-bottom: 10px; scroll-margin-top: 50px; }
+section.chart h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+section.chart .sub { font-size: 13px; color: #475569; margin: 0 0 10px; max-width: 1000px; line-height: 1.45; }
+section.chart .plot { position: relative; }
+section.chart .plot svg { display: block; max-width: 100%; height: auto; }
+section.chart .plot img { display: block; width: 100%; max-width: 1180px; border: 1px solid var(--grid); }
+.notes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 28px; font-size: 12.5px; line-height: 1.45; color: var(--ink2); margin: 10px 0 0; max-width: 1180px; }
+.notes b { color: var(--ink); font-weight: 600; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink2); margin: 0 0 8px; align-items: center; }
+.legend .fam { font-weight: 600; color: var(--ink); margin-right: -4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend i { width: 11px; height: 11px; display: inline-block; border: 0.6px solid rgba(15, 23, 42, .45); }
+.legend .row { display: flex; flex-wrap: wrap; gap: 4px 14px; width: 100%; }
+svg text { font-family: inherit; }
+svg [data-k] { transition: opacity .12s; }
+svg.hl [data-k]:not(.on) { opacity: .14; }
+#tip {
+  position: fixed; display: none; pointer-events: none; z-index: 20; background: #fff; color: var(--ink);
+  border: 1px solid #CBD5E1; border-radius: 4px; box-shadow: 0 4px 14px rgba(15, 23, 42, .12);
+  padding: 8px 10px; font-size: 12px; line-height: 1.45; max-width: 320px;
+}
+#tip b { font-weight: 600; }
+#tip .m { color: var(--mute); }
+#tip i { width: 9px; height: 9px; display: inline-block; margin-right: 6px; border: 0.6px solid rgba(15, 23, 42, .45); }
+#tip table { border-collapse: collapse; }
+#tip td { padding: 0 10px 0 0; } #tip td.n { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+footer.page { font-size: 11.5px; line-height: 1.5; color: var(--mute); padding-top: 26px; padding-bottom: 40px; max-width: 1228px; }
+body.shot { width: 1228px; }
+body.shot header.page, body.shot footer.page { display: none; }
+body.shot section.chart { padding-top: 18px; padding-bottom: 18px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <div class="stripe"><i></i><i></i><i></i><i></i></div>
+  <h1>The changing mix of TPOT's contemplative practices: nine ways to redraw one chart</h1>
+  <p class="lede">Same data in every chart: share of contemplative voices in TPOT Core across 26 specific modalities,
+  Jun 2019 to Aug 2026. The original ranks the top eight at every month, so a band breaks and jumps whenever its rank
+  changes. Each variant below trades that away differently. Hover any chart for values.</p>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<footer class="page">
+  Source: Community Archive OneHop local corpus (230M tweets; 6,681 TPOT Core accounts across Meditation &amp; psychedelics,
+  TPOT vibecamp, TPOT rat-adjacent; Jun 2019 to Aug 24, 2026). Retweets excluded. Share = unique authors mentioning a
+  modality in a month, Gaussian-smoothed (σ = 1.7 months), as a percentage of the 26-modality total. Quarterly charts
+  average the monthly shares within each quarter; Q3 2026 covers Jul and Aug only. Aggregates only.
+</footer>
+<div id="tip"></div>
+<script>window.DATA={"months":["2019-06","2019-07","2019-08","2019-09","2019-10","2019-11","2019-12","2020-01","2020-02","2020-03","2020-04","2020-05","2020-06","2020-07","2020-08","2020-09","2020-10","2020-11","2020-12","2021-01","2021-02","2021-03","2021-04","2021-05","2021-06","2021-07","2021-08","2021-09","2021-10","2021-11","2021-12","2022-01","2022-02","2022-03","2022-04","2022-05","2022-06","2022-07","2022-08","2022-09","2022-10","2022-11","2022-12","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08"],"families":[{"name":"Emptiness & Insight","color":"#1B6B85"},{"name":"Imaginal & Parts","color":"#D15538"},{"name":"Somatic & Energy","color":"#C4841D"},{"name":"Heart & Relational","color":"#7A497A"}],"techs":[{"key":"jhanas","label":"Jhanas","short":"Jhanas","family":"Emptiness & Insight","color":"#1B6B85","share":[5.133,6.671,7.846,7.836,6.915,5.967,5.364,5.101,5.237,5.763,6.34,6.58,6.418,6.07,5.765,5.525,5.244,4.914,4.684,4.715,4.963,5.22,5.395,5.686,6.371,7.433,8.576,9.544,10.268,10.657,10.527,9.898,9.11,8.586,8.482,8.647,9.026,9.867,11.428,13.449,14.993,15.244,14.362,13.095,12.021,11.45,11.513,12.077,12.797,13.402,13.918,14.548,15.34,16.267,17.409,18.645,19.547,19.957,20.374,21.222,22.102,22.226,21.241,19.527,17.829,16.767,16.623,17.229,17.917,17.958,17.255,16.34,15.788,15.764,16.089,16.609,17.314,18.121,18.822,19.252,19.317,18.913,18.084,17.098,16.246,15.734,15.662],"authors":[1,0,3,4,1,2,4,3,1,3,5,5,4,4,3,6,7,7,5,4,8,9,6,8,4,14,18,17,16,14,45,26,16,18,18,27,20,14,31,17,50,50,30,42,23,23,26,25,32,51,26,29,49,53,51,82,82,67,63,74,135,82,102,80,68,66,69,50,85,92,69,71,53,62,73,66,67,89,72,66,58,81,56,71,77,58,49]},{"key":"tmi","label":"The Mind Illuminated (TMI)","short":"TMI","family":"Emptiness & Insight","color":"#10495C","share":[18.128,16.605,12.871,9.003,6.903,6.438,6.489,6.482,6.459,6.465,6.256,5.614,4.654,3.711,3.01,2.533,2.246,2.227,2.503,2.867,2.971,2.644,2.045,1.536,1.385,1.549,1.768,1.757,1.438,1.028,0.743,0.605,0.57,0.611,0.707,0.836,0.997,1.192,1.385,1.47,1.347,1.068,0.807,0.679,0.678,0.736,0.776,0.766,0.754,0.808,0.946,1.105,1.192,1.178,1.115,1.059,1.031,1.017,0.989,0.946,0.909,0.903,0.942,1.014,1.061,1.028,0.926,0.827,0.788,0.801,0.826,0.827,0.795,0.752,0.73,0.736,0.757,0.786,0.794,0.736,0.611,0.5,0.469,0.509,0.57,0.62,0.65],"authors":[8,3,5,1,0,2,7,2,3,4,4,6,1,3,1,4,2,2,1,6,6,4,3,0,1,3,2,8,1,1,2,2,0,2,1,3,1,4,2,4,7,0,2,1,2,1,3,2,1,2,2,3,4,5,3,5,2,5,3,5,3,4,3,4,5,8,1,3,3,3,4,4,4,2,2,5,2,3,4,4,1,1,1,2,3,3,2]},{"key":"jhourney","label":"Jhourney / Ultrasound","short":"Jhourney","family":"Emptiness & Insight","color":"#4D9BB4","share":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.005,0.023,0.075,0.163,0.24,0.245,0.179,0.097,0.039,0.013,0.013,0.037,0.085,0.136,0.153,0.123,0.079,0.064,0.095,0.15,0.187,0.183,0.155,0.147,0.196,0.306,0.458,0.643,0.843,0.99,0.977,0.792,0.561,0.408,0.349,0.345,0.38,0.446,0.498,0.493,0.455,0.478,0.663,1.024,1.501,2.031,2.575,3.135,3.742,4.346,4.769,4.859,4.65,4.294,3.9,3.516,3.203,3.032,3.007,3.007,2.91,2.744,2.653,2.705,2.829,2.948,3.069,3.242,3.481,3.661,3.547,3.073,2.499,2.133,2.057,2.174,2.363],"authors":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,1,1,1,3,0,7,1,0,1,1,1,0,1,2,2,1,0,1,1,6,8,9,13,9,15,36,14,23,15,20,13,14,8,11,15,16,11,4,15,12,10,17,10,13,15,16,12,6,5,9,10,8]},{"key":"open_awareness","label":"Open Awareness / Do Nothing","short":"Open Awareness","family":"Emptiness & Insight","color":"#8EC2D3","share":[1.009,0.562,0.324,0.428,0.825,1.376,1.996,2.686,3.353,3.701,3.508,2.935,2.342,1.936,1.683,1.515,1.422,1.399,1.448,1.557,1.636,1.567,1.346,1.086,0.874,0.726,0.658,0.692,0.785,0.837,0.814,0.758,0.706,0.662,0.631,0.639,0.687,0.743,0.79,0.857,0.97,1.101,1.201,1.257,1.278,1.273,1.226,1.133,1.058,1.086,1.22,1.414,1.633,1.823,1.918,1.946,2.023,2.208,2.408,2.507,2.527,2.596,2.772,2.937,2.935,2.795,2.699,2.763,2.909,2.968,2.883,2.729,2.617,2.685,2.983,3.327,3.469,3.386,3.252,3.202,3.194,3.089,2.844,2.593,2.518,2.706,3.103],"authors":[0,0,0,0,0,0,2,0,3,2,4,1,1,1,2,1,1,3,1,1,4,3,1,1,2,1,1,0,2,2,3,1,2,2,1,1,2,2,2,1,2,3,4,3,4,2,3,5,0,2,5,3,2,7,11,6,4,8,10,13,11,9,5,23,11,11,11,6,13,21,3,19,9,5,10,19,22,9,11,13,7,16,10,9,8,10,12]},{"key":"fire_kasina","label":"Fire Kasina","short":"Fire Kasina","family":"Emptiness & Insight","color":"#2F84A0","share":[2.562,1.854,1.554,1.398,1.167,0.843,0.545,0.395,0.489,0.814,1.203,1.504,1.758,2.043,2.232,2.172,1.939,1.682,1.449,1.222,1.005,0.805,0.623,0.476,0.406,0.441,0.589,0.79,0.911,0.885,0.797,0.759,0.825,0.985,1.142,1.192,1.147,1.126,1.215,1.391,1.563,1.647,1.61,1.465,1.26,1.095,1.067,1.146,1.233,1.336,1.545,1.85,2.099,2.19,2.158,2.054,1.889,1.693,1.553,1.539,1.639,1.786,1.907,1.977,2.028,2.096,2.173,2.216,2.185,2.063,1.881,1.69,1.523,1.416,1.423,1.573,1.837,2.149,2.43,2.582,2.53,2.276,1.923,1.624,1.489,1.529,1.681],"authors":[1,0,0,1,0,1,0,0,0,0,1,2,0,1,2,4,1,2,3,1,1,2,0,1,0,1,0,1,4,1,2,2,1,2,3,6,1,1,4,2,4,5,5,4,4,1,0,5,4,2,3,4,8,8,7,10,6,7,3,6,8,6,10,9,6,10,11,6,11,10,7,7,7,5,3,7,8,8,12,10,8,10,7,5,4,7,6]},{"key":"twim","label":"TWIM","short":"TWIM","family":"Emptiness & Insight","color":"#6EB0C4","share":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.005,0.02,0.06,0.122,0.179,0.194,0.154,0.088,0.037,0.011,0.002,0.001,0.002,0.011,0.038,0.096,0.174,0.234,0.256,0.256,0.244,0.211,0.164,0.14,0.159,0.194,0.2,0.178,0.191,0.282,0.429,0.576,0.686,0.757,0.793,0.8,0.806,0.869,1.063,1.437,1.928,2.37,2.61,2.58,2.338,2.076,1.988,2.076,2.169,2.123,1.938,1.732,1.606,1.568,1.572,1.569,1.503,1.338,1.102,0.864,0.69,0.642,0.739,0.915,1.071,1.151,1.154,1.08,0.927,0.746,0.639,0.652,0.727,0.762,0.696],"authors":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,1,0,1,1,0,0,0,1,1,0,0,0,1,3,1,2,2,2,2,2,2,2,5,7,14,12,8,6,3,9,15,7,10,5,5,9,6,4,10,5,5,3,3,0,2,5,6,5,4,5,3,3,0,2,3,7,1]},{"key":"fetters","label":"Ten Fetters Inquiry","short":"Fetters","family":"Emptiness & Insight","color":"#B8DCE6","share":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.004,0.015,0.045,0.097,0.154,0.177,0.146,0.086,0.036,0.01,0.002,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.006,0.02,0.048,0.082,0.098,0.084,0.051,0.022,0.008,0.007,0.021,0.053,0.105,0.167,0.22,0.249,0.257,0.259,0.266,0.273,0.266,0.246,0.231,0.248,0.31,0.393,0.446,0.464,0.483,0.536,0.622,0.713,0.781,0.807,0.785,0.73,0.689,0.704,0.788,0.951,1.215,1.564,1.888,2.047,1.984,1.754,1.455,1.181,1.007,0.985,1.103,1.25,1.279,1.127,0.855],"authors":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1,1,0,1,1,0,2,0,1,0,2,3,1,2,2,2,4,3,4,4,3,1,3,4,2,6,3,11,12,8,9,4,3,3,3,1,6,11,4,1]},{"key":"ifs","label":"IFS / Parts Work","short":"IFS / Parts Work","family":"Imaginal & Parts","color":"#C94D30","share":[13.284,13.288,12.933,11.909,10.776,10.082,9.962,10.291,10.752,11.036,11.246,11.773,12.678,13.557,14.249,15.306,17.249,19.8,22.017,23.025,22.745,21.817,20.908,20.362,20.259,20.418,20.474,20.147,19.51,18.942,18.75,18.998,19.573,20.217,20.651,20.778,20.608,20.117,19.256,18.092,17.016,16.539,16.669,16.865,16.668,16.166,15.717,15.351,14.859,14.236,13.688,13.392,13.299,13.201,13.032,12.927,12.988,13.084,12.946,12.477,11.833,11.284,11.043,11.124,11.342,11.503,11.513,11.362,11.174,11.145,11.284,11.42,11.444,11.389,11.317,11.22,10.979,10.428,9.576,8.756,8.371,8.445,8.676,8.89,9.058,9.065,8.771],"authors":[3,3,4,3,3,4,6,4,8,6,6,7,7,11,10,12,14,25,37,32,35,27,28,25,28,37,43,29,38,28,53,56,39,55,45,57,53,42,48,42,37,27,52,54,43,29,37,36,45,39,31,32,31,53,50,43,48,45,49,64,47,44,41,44,56,45,53,46,39,42,53,55,43,44,52,41,54,52,32,26,17,35,34,30,38,55,22]},{"key":"burbea_imaginal","label":"Rob Burbea / Soulmaking / Imaginal","short":"Burbea / Imaginal","family":"Imaginal & Parts","color":"#E78D73","share":[6.269,5.5,3.969,2.512,1.763,1.58,1.616,1.805,2.28,3.049,3.838,4.325,4.377,4.03,3.475,2.996,2.784,2.869,3.179,3.635,4.185,4.786,5.362,5.795,6.064,6.272,6.43,6.439,6.338,6.364,6.718,7.441,8.434,9.446,10.171,10.491,10.487,10.333,10.287,10.577,11.145,11.645,11.835,11.799,11.743,11.701,11.543,11.221,10.774,10.241,9.778,9.676,10.073,10.765,11.368,11.552,11.194,10.481,9.81,9.485,9.56,9.862,10.115,10.118,9.833,9.332,8.785,8.404,8.261,8.234,8.212,8.232,8.338,8.442,8.456,8.437,8.417,8.289,7.963,7.517,7.121,6.868,6.715,6.57,6.344,5.956,5.391],"authors":[2,2,1,0,0,1,1,1,0,2,2,5,1,5,1,4,2,2,7,1,8,7,4,13,6,10,15,10,11,10,15,22,18,25,26,27,29,20,25,17,27,30,38,32,21,35,26,21,34,33,17,22,26,30,50,53,38,37,31,42,37,40,51,36,49,42,34,27,31,40,35,33,32,39,37,27,43,39,28,26,19,25,24,26,29,33,12]},{"key":"shadow_work","label":"Shadow Work","short":"Shadow Work","family":"Imaginal & Parts","color":"#F4C1AE","share":[3.084,2.27,1.789,1.627,1.551,1.423,1.255,1.117,1.084,1.21,1.491,1.884,2.384,3.047,3.807,4.359,4.434,4.079,3.618,3.438,3.774,4.663,5.868,6.786,6.873,6.204,5.339,4.861,4.99,5.491,6.023,6.397,6.516,6.353,6.024,5.734,5.557,5.311,4.762,3.994,3.394,3.218,3.354,3.546,3.662,3.767,3.993,4.359,4.741,4.948,4.8,4.279,3.62,3.105,2.832,2.792,2.925,3.067,3.088,3.075,3.179,3.414,3.748,4.17,4.583,4.811,4.78,4.575,4.326,4.076,3.829,3.649,3.621,3.717,3.81,3.841,3.883,4.029,4.272,4.506,4.695,4.991,5.493,5.998,6.204,6.008,5.528],"authors":[1,0,0,1,0,1,1,0,1,0,1,1,2,1,2,4,9,5,4,2,6,4,6,15,10,17,5,3,11,8,14,26,12,17,15,12,12,16,14,6,5,6,9,14,7,8,8,11,9,22,9,16,5,11,11,9,5,19,12,7,14,19,9,18,20,28,19,16,16,20,16,16,8,20,16,16,17,13,19,17,16,13,13,33,30,31,13]},{"key":"mem_recon","label":"Memory Reconsolidation / Coherence","short":"Memory Recon.","family":"Imaginal & Parts","color":"#94331E","share":[0.441,1.169,2.391,3.791,4.915,5.651,6.111,6.243,5.837,4.942,4.065,3.701,3.914,4.425,4.931,5.297,5.424,5.178,4.594,3.967,3.574,3.458,3.544,3.773,4.0,3.993,3.649,3.115,2.698,2.555,2.553,2.501,2.333,2.124,1.976,1.896,1.806,1.66,1.505,1.439,1.514,1.679,1.845,1.967,2.018,1.951,1.753,1.486,1.229,1.03,0.947,1.034,1.231,1.412,1.506,1.507,1.421,1.272,1.108,0.974,0.907,0.922,0.997,1.115,1.281,1.459,1.542,1.463,1.312,1.244,1.29,1.35,1.344,1.3,1.268,1.224,1.119,0.984,0.9,0.901,0.935,0.939,0.909,0.885,0.869,0.816,0.698],"authors":[0,0,0,1,2,2,3,5,4,3,1,2,2,3,4,4,6,12,4,4,4,6,4,3,7,10,7,5,2,4,8,9,6,2,6,4,6,3,4,1,4,3,7,5,4,8,2,4,3,4,0,1,5,4,7,6,6,4,3,7,0,4,6,3,4,7,10,7,2,4,5,9,6,3,4,9,5,2,3,3,3,5,2,3,4,6,1]},{"key":"ipf","label":"Ideal Parent Figure (IPF)","short":"IPF","family":"Imaginal & Parts","color":"#DB6F52","share":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.005,0.021,0.073,0.204,0.465,0.867,1.314,1.625,1.672,1.52,1.349,1.25,1.211,1.27,1.538,2.03,2.579,2.999,3.224,3.28,3.179,2.873,2.37,1.803,1.33,1.012,0.837,0.796,0.906,1.183,1.59,1.995,2.213,2.173,1.991,1.824,1.716,1.632,1.584,1.607,1.656,1.652,1.589,1.523,1.456,1.342,1.182,1.032,0.934,0.896,0.916,0.996,1.163,1.496,2.083,2.822,3.357,3.359,2.851,2.183,1.679,1.396,1.236,1.144,1.142,1.253,1.416,1.508,1.484,1.427,1.464,1.681,2.07],"authors":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,5,2,2,1,3,2,2,1,2,6,14,6,7,8,12,3,4,2,2,2,1,2,2,4,6,6,7,4,4,5,5,3,3,9,8,4,4,6,10,1,6,2,5,2,5,4,6,2,10,24,24,7,5,7,5,6,5,1,6,3,9,4,6,5,4,9]},{"key":"active_imag","label":"Active Imagination","short":"Active Imagination","family":"Imaginal & Parts","color":"#AE3D24","share":[0.016,0.067,0.199,0.405,0.561,0.551,0.401,0.219,0.089,0.027,0.016,0.049,0.16,0.372,0.627,0.82,0.928,0.981,0.977,0.89,0.733,0.58,0.507,0.531,0.596,0.633,0.627,0.615,0.619,0.629,0.638,0.645,0.643,0.616,0.552,0.466,0.41,0.425,0.492,0.547,0.54,0.476,0.394,0.328,0.294,0.287,0.297,0.331,0.402,0.49,0.539,0.511,0.445,0.412,0.44,0.508,0.575,0.625,0.695,0.829,1.01,1.144,1.151,1.041,0.882,0.722,0.581,0.47,0.388,0.334,0.309,0.3,0.29,0.277,0.28,0.314,0.376,0.443,0.48,0.477,0.478,0.526,0.607,0.681,0.721,0.708,0.632],"authors":[0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,2,0,2,1,2,1,0,1,0,1,2,1,0,2,1,1,3,1,1,3,0,1,0,2,1,2,1,1,1,0,1,1,0,1,1,3,1,1,1,1,2,3,2,2,2,4,8,6,2,6,2,2,2,1,2,0,2,2,0,1,2,0,3,3,1,1,1,3,3,2,6,1]},{"key":"core_trans","label":"Core Transformation","short":"Core Transformation","family":"Imaginal & Parts","color":"#F8D8CB","share":[2.539,3.615,4.905,5.428,4.762,3.531,2.441,1.682,1.171,0.845,0.686,0.696,0.917,1.35,1.861,2.274,2.508,2.577,2.535,2.443,2.311,2.083,1.76,1.502,1.457,1.548,1.581,1.452,1.249,1.153,1.21,1.303,1.311,1.227,1.177,1.282,1.539,1.822,1.966,1.9,1.703,1.537,1.541,1.745,2.037,2.187,2.041,1.707,1.435,1.341,1.359,1.361,1.308,1.269,1.3,1.386,1.452,1.406,1.225,0.988,0.813,0.764,0.826,0.958,1.132,1.308,1.42,1.432,1.379,1.346,1.374,1.419,1.42,1.39,1.381,1.426,1.551,1.764,1.95,1.912,1.622,1.305,1.161,1.16,1.197,1.249,1.349],"authors":[0,0,1,3,2,2,0,2,0,0,1,0,0,1,1,2,4,3,4,3,2,6,1,1,1,4,3,4,1,1,2,6,4,2,2,2,4,4,8,2,6,2,3,4,5,9,5,3,3,2,5,4,3,4,4,5,7,5,6,5,0,3,4,4,2,9,6,6,6,4,4,10,6,3,6,8,4,4,14,9,4,2,2,7,6,3,5]},{"key":"felt_sense","label":"Focusing / Felt Sense","short":"Felt Sense","family":"Somatic & Energy","color":"#C4841D","share":[17.315,16.909,16.765,16.903,16.762,16.224,15.713,15.523,15.56,15.518,15.31,15.181,15.208,15.067,14.629,14.275,14.26,14.416,14.469,14.261,13.724,12.879,11.937,11.191,10.714,10.403,10.234,10.156,9.915,9.398,8.905,8.755,8.975,9.407,9.929,10.493,10.948,10.999,10.489,9.664,9.028,8.874,9.038,9.178,9.099,8.811,8.466,8.255,8.251,8.325,8.256,7.96,7.609,7.386,7.265,7.174,7.121,7.104,7.021,6.826,6.618,6.479,6.373,6.256,6.196,6.283,6.503,6.728,6.855,6.914,6.997,7.16,7.37,7.464,7.281,6.884,6.531,6.459,6.735,7.225,7.671,7.959,8.215,8.536,8.786,8.762,8.433],"authors":[6,3,2,5,7,5,11,7,9,9,10,8,10,11,12,9,19,18,22,16,22,21,11,14,17,21,15,15,22,20,18,27,17,27,18,29,27,31,23,23,15,17,31,27,20,23,18,16,23,23,26,17,20,21,34,26,22,25,28,34,23,26,32,21,30,19,34,24,28,29,29,33,26,34,38,23,28,26,18,34,21,32,25,28,50,43,22]},{"key":"alexander","label":"Alexander Technique","short":"Alexander Tech.","family":"Somatic & Energy","color":"#E2B04A","share":[1.479,2.512,3.975,5.49,6.964,8.371,9.566,10.523,11.477,12.755,14.271,15.284,15.049,13.791,12.585,12.001,11.79,11.666,11.557,11.406,11.131,10.68,10.026,9.274,8.677,8.385,8.42,8.763,9.243,9.551,9.488,9.026,8.207,7.205,6.319,5.721,5.368,5.156,4.987,4.784,4.572,4.455,4.475,4.636,4.971,5.419,5.794,6.004,6.087,6.017,5.729,5.295,4.851,4.403,3.928,3.518,3.292,3.276,3.368,3.444,3.466,3.488,3.558,3.654,3.712,3.691,3.572,3.363,3.137,3.019,3.055,3.173,3.266,3.282,3.214,3.066,2.872,2.738,2.788,3.028,3.295,3.399,3.32,3.207,3.237,3.507,3.982],"authors":[0,0,1,2,1,2,8,5,7,5,7,14,13,7,6,12,16,14,14,18,14,15,17,8,13,17,12,13,18,15,32,27,21,14,12,17,11,11,12,12,10,6,18,11,6,19,13,13,14,24,13,11,12,19,18,5,16,7,12,20,13,13,15,15,18,15,17,13,12,9,14,14,16,11,14,16,11,11,6,12,13,12,13,13,10,14,15]},{"key":"qigong","label":"Qigong / Neidan / Tai Chi","short":"Qigong / Tai Chi","family":"Somatic & Energy","color":"#F2D68A","share":[3.035,2.618,2.458,2.351,2.174,1.952,1.646,1.229,0.884,0.892,1.312,1.897,2.365,2.658,2.889,3.099,3.229,3.225,3.103,2.998,3.09,3.371,3.642,3.783,3.89,4.08,4.296,4.336,4.07,3.607,3.126,2.701,2.375,2.25,2.387,2.658,2.824,2.75,2.519,2.337,2.348,2.54,2.799,3.024,3.145,3.131,3.064,3.096,3.283,3.506,3.542,3.243,2.74,2.31,2.079,1.995,1.965,1.943,1.936,1.948,1.987,2.097,2.338,2.727,3.226,3.747,4.147,4.311,4.306,4.377,4.716,5.328,6.027,6.512,6.565,6.24,5.784,5.452,5.401,5.659,6.12,6.625,7.08,7.508,8.007,8.647,9.358],"authors":[1,0,0,2,0,0,3,0,0,0,0,2,2,2,0,5,3,4,7,1,3,6,6,4,6,6,8,10,7,6,10,8,4,4,3,9,9,7,4,6,2,7,9,7,10,8,5,7,7,11,12,10,5,9,4,10,7,6,6,10,9,6,9,11,13,15,23,19,14,16,19,20,28,30,31,28,22,23,15,21,19,24,22,37,24,45,31]},{"key":"breathwork","label":"Breathwork / Pranayama","short":"Breathwork","family":"Somatic & Energy","color":"#8E5F14","share":[2.971,3.387,4.599,6.273,7.454,7.747,7.557,7.294,6.925,6.255,5.351,4.463,3.797,3.556,3.77,4.08,4.111,3.842,3.503,3.278,3.202,3.25,3.427,3.726,4.099,4.513,4.92,5.131,4.918,4.363,3.804,3.444,3.293,3.286,3.368,3.55,3.873,4.281,4.592,4.72,4.81,5.028,5.342,5.609,5.711,5.608,5.385,5.241,5.352,5.72,6.143,6.323,6.112,5.614,5.042,4.576,4.297,4.166,4.116,4.144,4.247,4.357,4.414,4.449,4.539,4.69,4.837,4.915,4.875,4.722,4.6,4.682,4.937,5.129,5.131,5.072,5.118,5.273,5.463,5.699,6.03,6.363,6.517,6.427,6.156,5.789,5.397],"authors":[1,0,0,2,2,6,2,5,4,5,1,5,1,2,1,4,9,3,4,5,3,6,3,4,8,6,9,10,12,7,10,9,7,7,9,8,8,9,16,8,10,10,17,17,13,16,10,12,12,14,20,16,16,25,16,17,11,19,12,17,20,17,22,15,18,22,23,15,21,27,11,18,23,24,23,17,20,27,20,18,16,27,23,28,28,27,14]},{"key":"yoga_nidra","label":"Yoga Nidra / NSDR","short":"Yoga Nidra","family":"Somatic & Energy","color":"#D49B34","share":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.001,0.005,0.023,0.075,0.163,0.241,0.248,0.193,0.138,0.13,0.16,0.176,0.147,0.096,0.075,0.117,0.223,0.381,0.548,0.661,0.711,0.753,0.788,0.756,0.64,0.531,0.525,0.633,0.83,1.118,1.506,1.927,2.242,2.369,2.352,2.256,2.081,1.819,1.565,1.445,1.485,1.61,1.715,1.735,1.669,1.566,1.498,1.507,1.56,1.577,1.527,1.431,1.318,1.213,1.15,1.157,1.23,1.324,1.385,1.397,1.398,1.436,1.515,1.588,1.584,1.494,1.384,1.327,1.332,1.347,1.299,1.168,1.019,0.926,0.897,0.908,0.939,0.974],"authors":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1,0,3,1,0,4,3,1,0,1,2,1,3,2,4,8,7,7,3,9,2,4,2,4,5,4,5,6,8,2,6,6,6,8,5,7,3,6,3,5,7,6,4,8,3,8,7,7,8,3,6,6,4,8,2,3,3,4,3,5,3]},{"key":"somatic_exp","label":"Somatic Experiencing","short":"Somatic Experiencing","family":"Somatic & Energy","color":"#EBC46B","share":[0.091,0.296,0.7,1.197,1.55,1.682,1.68,1.563,1.27,0.872,0.596,0.572,0.746,1.004,1.24,1.41,1.555,1.727,1.899,1.977,1.887,1.644,1.349,1.134,1.038,0.974,0.867,0.762,0.76,0.864,0.972,1.008,0.994,1.002,1.041,1.029,0.918,0.776,0.718,0.792,0.943,1.071,1.124,1.107,1.054,0.987,0.899,0.784,0.68,0.636,0.648,0.674,0.699,0.745,0.828,0.935,1.02,1.019,0.912,0.754,0.638,0.625,0.702,0.775,0.773,0.707,0.628,0.57,0.569,0.641,0.739,0.787,0.773,0.751,0.777,0.852,0.922,0.913,0.798,0.639,0.547,0.566,0.638,0.688,0.683,0.628,0.541],"authors":[0,0,0,0,1,1,0,2,1,0,0,0,1,0,1,2,1,2,3,3,3,3,1,1,1,3,2,0,1,1,3,5,1,1,3,5,1,2,0,2,2,3,4,3,2,3,1,4,0,1,3,1,2,2,3,3,5,4,4,4,1,1,3,5,5,0,5,1,2,0,6,5,1,4,2,3,5,6,3,1,0,3,1,5,2,4,1]},{"key":"tre","label":"TRE (Trauma Release)","short":"TRE","family":"Somatic & Energy","color":"#A87219","share":[0.0,0.002,0.013,0.051,0.141,0.276,0.402,0.445,0.385,0.314,0.359,0.524,0.657,0.6,0.383,0.174,0.059,0.017,0.014,0.038,0.087,0.145,0.169,0.136,0.077,0.032,0.019,0.038,0.088,0.148,0.185,0.176,0.127,0.068,0.026,0.007,0.002,0.002,0.011,0.043,0.124,0.261,0.415,0.508,0.48,0.355,0.236,0.196,0.216,0.252,0.286,0.301,0.282,0.243,0.22,0.227,0.253,0.281,0.293,0.287,0.295,0.347,0.44,0.544,0.637,0.702,0.705,0.632,0.533,0.492,0.564,0.803,1.264,1.871,2.379,2.592,2.519,2.257,1.89,1.524,1.269,1.149,1.111,1.109,1.118,1.115,1.089],"authors":[0,0,0,0,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,1,3,2,0,0,0,1,1,0,1,2,0,0,2,0,1,2,1,1,0,3,2,3,2,6,2,1,1,3,2,1,7,18,11,9,15,4,4,3,4,5,2,7,5,3]},{"key":"feldenkrais","label":"Feldenkrais","short":"Feldenkrais","family":"Somatic & Energy","color":"#F6E4B2","share":[0.512,0.653,1.05,1.579,2.284,3.122,3.771,3.893,3.46,2.823,2.405,2.368,2.603,2.87,3.008,2.994,2.819,2.483,2.065,1.683,1.416,1.261,1.146,0.992,0.821,0.716,0.695,0.699,0.674,0.641,0.63,0.628,0.609,0.588,0.613,0.699,0.786,0.791,0.688,0.547,0.464,0.452,0.45,0.418,0.375,0.361,0.399,0.455,0.459,0.377,0.254,0.17,0.161,0.194,0.221,0.225,0.21,0.19,0.173,0.159,0.152,0.17,0.228,0.322,0.415,0.47,0.485,0.501,0.555,0.627,0.651,0.581,0.449,0.34,0.305,0.322,0.352,0.396,0.48,0.622,0.798,0.94,1.0,1.018,1.088,1.286,1.61],"authors":[0,0,0,1,0,0,3,5,0,2,1,1,1,4,0,4,4,4,2,2,2,1,2,2,1,0,2,1,2,0,2,2,2,1,0,3,1,4,1,1,0,1,3,0,1,1,0,1,3,1,0,0,0,1,1,1,1,0,1,1,0,1,0,1,3,2,3,0,3,1,6,3,1,0,1,2,2,0,3,1,2,6,2,6,2,4,7]},{"key":"metta","label":"Metta / Loving-Kindness","short":"Metta","family":"Heart & Relational","color":"#6D3E6D","share":[4.039,3.621,3.661,4.48,5.961,7.556,8.842,9.791,10.567,11.14,11.214,10.694,9.92,9.374,9.301,9.575,9.882,10.017,10.065,10.367,11.269,12.852,14.729,16.093,16.385,15.847,15.108,14.695,14.867,15.444,16.039,16.549,17.039,17.355,17.206,16.619,15.955,15.556,15.497,15.524,15.281,14.67,13.92,13.361,13.223,13.517,14.05,14.509,14.664,14.567,14.446,14.422,14.411,14.246,13.819,13.228,12.841,12.963,13.334,13.388,13.031,12.711,12.833,13.36,13.956,14.299,14.228,13.776,13.175,12.764,12.688,12.672,12.307,11.607,11.024,10.851,11.002,11.327,11.747,12.139,12.401,12.543,12.514,12.224,11.793,11.493,11.491],"authors":[2,0,1,0,2,1,8,5,5,6,9,8,4,7,5,8,13,15,12,12,13,18,18,25,31,25,29,21,22,24,54,44,35,48,43,42,39,29,37,35,38,35,43,32,26,38,26,33,52,31,41,29,45,40,70,45,39,37,48,83,50,36,60,51,61,70,64,46,59,47,42,76,52,43,34,51,49,44,43,52,33,41,51,53,51,45,36]},{"key":"circling","label":"Circling / Authentic Relating","short":"Circling / AR","family":"Heart & Relational","color":"#9E6F9E","share":[10.146,8.97,7.731,6.836,6.272,5.761,5.221,4.724,4.292,3.867,3.501,3.467,4.006,4.884,5.394,5.146,4.44,3.713,3.123,2.657,2.335,2.225,2.347,2.607,2.82,2.888,2.879,2.899,2.913,2.799,2.572,2.351,2.2,2.109,2.051,2.03,2.073,2.196,2.36,2.501,2.616,2.745,2.896,3.06,3.262,3.512,3.767,3.973,4.117,4.256,4.44,4.559,4.447,4.168,3.915,3.731,3.494,3.115,2.694,2.378,2.18,2.059,2.017,2.049,2.103,2.141,2.159,2.161,2.138,2.088,2.032,2.01,2.034,2.107,2.252,2.448,2.573,2.514,2.311,2.147,2.189,2.427,2.701,2.87,2.878,2.755,2.584],"authors":[1,4,0,2,2,3,3,3,1,4,1,2,1,3,5,9,3,4,6,2,3,3,2,3,6,5,6,2,6,9,4,8,4,5,5,5,5,3,8,4,8,2,13,7,5,12,7,7,17,7,11,13,16,12,13,15,15,13,5,11,11,8,4,12,9,7,13,5,9,12,5,10,8,9,7,8,19,9,10,3,6,9,10,11,18,10,7]},{"key":"aoa","label":"Art of Accomplishment (AoA)","short":"AoA","family":"Heart & Relational","color":"#C7A1C7","share":[0.0,0.0,0.0,0.0,0.0,0.001,0.006,0.028,0.095,0.236,0.445,0.69,0.944,1.157,1.209,1.039,0.727,0.412,0.194,0.102,0.114,0.184,0.257,0.286,0.275,0.274,0.335,0.465,0.609,0.701,0.731,0.718,0.692,0.686,0.722,0.793,0.888,0.998,1.088,1.107,1.064,1.05,1.137,1.305,1.476,1.588,1.622,1.581,1.493,1.407,1.359,1.343,1.305,1.228,1.178,1.244,1.483,1.867,2.235,2.428,2.46,2.448,2.445,2.441,2.474,2.653,3.036,3.554,4.048,4.43,4.714,4.886,4.855,4.566,4.096,3.624,3.304,3.142,3.007,2.785,2.59,2.699,3.206,3.894,4.492,4.879,5.063],"authors":[0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,2,1,0,0,0,0,0,1,0,1,0,0,1,1,2,1,4,0,2,1,3,1,3,2,4,2,2,1,6,3,4,4,4,4,4,3,2,6,4,3,4,5,3,11,16,7,9,12,11,9,8,14,11,21,18,16,30,17,22,17,14,11,13,15,10,6,4,9,18,21,26,15]},{"key":"bio_emotive","label":"Bio-Emotive Framework","short":"Bio-Emotive","family":"Heart & Relational","color":"#4A264A","share":[7.945,9.433,10.266,10.503,10.3,9.864,9.418,8.966,8.334,7.475,6.574,5.749,4.95,4.149,3.402,2.759,2.279,2.045,2.061,2.171,2.164,1.978,1.724,1.503,1.3,1.066,0.827,0.667,0.668,0.816,1.001,1.112,1.083,0.92,0.705,0.516,0.382,0.341,0.422,0.558,0.626,0.582,0.5,0.474,0.559,0.752,0.968,1.096,1.118,1.088,1.048,1.007,0.968,0.926,0.862,0.765,0.659,0.579,0.514,0.449,0.411,0.449,0.554,0.658,0.704,0.681,0.611,0.536,0.491,0.487,0.508,0.53,0.541,0.562,0.608,0.651,0.635,0.528,0.363,0.217,0.149,0.148,0.162,0.151,0.112,0.065,0.029],"authors":[1,4,1,3,4,4,5,6,5,4,3,5,3,2,3,3,3,1,2,4,4,3,1,2,3,2,1,1,0,1,3,4,4,2,0,3,0,0,0,2,3,1,1,1,1,0,5,2,3,4,1,4,2,2,6,2,2,1,3,3,0,0,4,3,3,4,3,0,3,2,0,6,0,2,3,2,5,3,0,0,0,1,0,2,0,0,0]}],"meta":{"scope":"core","sigma":1.7,"n_techniques":26}};</script>
+<script>(() => {
+'use strict';
+// ───────────────────────────── data ─────────────────────────────
+const D = window.DATA;
+const N = D.months.length;
+const T = D.techs;
+const FAM = D.families;
+const byKey = Object.fromEntries(T.map(t => [t.key, t]));
+const famColor = Object.fromEntries(FAM.map(f => [f.name, f.color]));
+const C = { ink: '#0F172A', ink2: '#334155', mute: '#64748B', grid: '#E2DFD7', bg: '#FAF9F6', other: '#D8D4C9' };
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const sum = a => a.reduce((s, v) => s + v, 0);
+const avg = a => sum(a) / a.length;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmtMonth = i => MON[+D.months[i].slice(5) - 1] + ' ' + D.months[i].slice(0, 4);
+const fmtMonthShort = i => MON[+D.months[i].slice(5) - 1] + ' ’' + D.months[i].slice(2, 4);
+const pct = (v, d = 1) => v.toFixed(d) + '%';
+const yearIdx = Y => (Y - 2019) * 12 - 5;            // index of January of year Y (months[0] = Jun 2019)
+const YEARS = [2020, 2021, 2022, 2023, 2024, 2025, 2026];
+
+T.forEach(t => {
+  let p = 0;
+  t.share.forEach((v, i) => { if (v > t.share[p]) p = i; });
+  t.peakIdx = p; t.peak = t.share[p]; t.mean = avg(t.share);
+});
+// rank of every modality at every month (1 = largest share)
+const RANKM = D.months.map((_, i) => T.slice().sort((a, b) => b.share[i] - a.share[i]).map(t => t.key));
+T.forEach(t => { t.rm = RANKM.map(r => r.indexOf(t.key) + 1); });
+
+// fixed lanes: grouped by family, sorted by peak date inside each family
+const LANES = FAM.flatMap(f => T.filter(t => t.family === f.name).sort((a, b) => a.peakIdx - b.peakIdx));
+
+// quarterly snapshots (mean of the monthly shares inside the quarter)
+const Q = [];
+D.months.forEach((mo, i) => {
+  const y = +mo.slice(0, 4), q = Math.floor((+mo.slice(5) - 1) / 3) + 1, id = y + 'Q' + q;
+  if (!Q.length || Q[Q.length - 1].id !== id) Q.push({ id, y, q, idx: [] });
+  Q[Q.length - 1].idx.push(i);
+});
+Q.shift();                                            // 2019 Q2 holds June only
+const NQ = Q.length;
+const qLabel = j => `Q${Q[j].q} ${Q[j].y}`;
+T.forEach(t => { t.q = Q.map(o => avg(o.idx.map(i => t.share[i]))); });
+const RANKQ = Q.map((_, j) => T.slice().sort((a, b) => b.q[j] - a.q[j]).map(t => t.key));
+T.forEach(t => { t.rq = RANKQ.map(r => r.indexOf(t.key) + 1); });
+
+// ───────────────────────────── helpers ─────────────────────────────
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function mk(host, W, H) { return el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H }, host); }
+function txt(parent, x, y, s, o = {}) {
+  const a = {
+    x, y, 'font-size': o.size || 11, 'text-anchor': o.anchor || 'start', 'dominant-baseline': o.base || 'central',
+    fill: o.fill || C.ink2, 'font-weight': o.weight || 400,
+  };
+  if (o.halo) { a['paint-order'] = 'stroke'; a.stroke = o.haloColor || C.bg; a['stroke-width'] = o.haloW || 3.5; a['stroke-linejoin'] = 'round'; }
+  if (o.rot != null) a.transform = `rotate(${o.rot} ${x} ${y})`;
+  if (o.k) a['data-k'] = o.k;
+  const t = el('text', a, parent);
+  if (Array.isArray(s)) s.forEach(([str, at]) => el('tspan', at || {}, t, str)); else t.textContent = s;
+  return t;
+}
+const line = (parent, x1, y1, x2, y2, o = {}) => el('line', { x1, y1, x2, y2, stroke: o.stroke || C.grid, 'stroke-width': o.w || 1, 'stroke-dasharray': o.dash, opacity: o.opacity }, parent);
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const hex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v, i) => v + (B[i] - v) * t)); };
+const lum = h => { const [r, g, b] = rgb(h); return 0.299 * r + 0.587 * g + 0.114 * b; };
+const onFill = h => (lum(h) < 146 ? '#FFFFFF' : '#141414');
+const edgeOf = t => mix(famColor[t.family], '#000000', 0.28);       // outline so pale shades hold against the page
+function spread(ys, gap) {
+  const order = ys.map((_, i) => i).sort((a, b) => ys[a] - ys[b]);
+  const out = ys.slice();
+  for (let n = 1; n < order.length; n++) if (out[order[n]] - out[order[n - 1]] < gap) out[order[n]] = out[order[n - 1]] + gap;
+  return out;
+}
+// keeps direct labels from landing on each other (text width is estimated from its length)
+function placer() {
+  const boxes = [];
+  const box = (x, y, s, size, anchor) => {
+    const w = s.length * size * 0.56 + 6, x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x;
+    return [x0, y - size * 0.62, x0 + w, y + size * 0.62];
+  };
+  const free = b => !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  return {
+    add(x, y, s, size, anchor) { boxes.push(box(x, y, s, size, anchor)); },
+    tryAdd(x, y, s, size, anchor) { const b = box(x, y, s, size, anchor); if (!free(b)) return false; boxes.push(b); return true; },
+  };
+}
+const poly = (xs, tops, bots) => 'M' + xs.map((x, i) => `${x.toFixed(1)},${tops[i].toFixed(1)}`).join('L')
+  + 'L' + xs.map((x, i) => `${x.toFixed(1)},${bots[i].toFixed(1)}`).reverse().join('L') + 'Z';
+const path = (xs, ys) => 'M' + xs.map((x, i) => `${x.toFixed(1)},${ys[i].toFixed(1)}`).join('L');
+
+const tip = document.getElementById('tip');
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const r = tip.getBoundingClientRect();
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = e.clientX - r.width - 14;
+  if (y + r.height > innerHeight - 8) y = e.clientY - r.height - 14;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => { tip.style.display = 'none'; };
+const sw = c => `<i style="background:${c}"></i>`;
+function pt(svg, e) {
+  const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  return [(e.clientX - r.left) / r.width * vb.width, (e.clientY - r.top) / r.height * vb.height];
+}
+function setHL(svg, k) {
+  svg.classList.toggle('hl', !!k);
+  svg.querySelectorAll('[data-k]').forEach(n => n.classList.toggle('on', n.dataset.k === k));
+}
+function bindHL(svg) {
+  svg.addEventListener('mouseover', e => { const t = e.target.closest('[data-k]'); setHL(svg, t ? t.dataset.k : null); });
+  svg.addEventListener('mouseleave', () => setHL(svg, null));
+}
+// crosshair + tooltip for charts whose x axis is the monthly index
+function monthHover(svg, x0, pw, y0, y1, fn) {
+  const cross = line(svg, 0, y0, 0, y1, { stroke: C.ink, opacity: 0.45 });
+  cross.setAttribute('visibility', 'hidden'); cross.setAttribute('pointer-events', 'none');
+  svg.addEventListener('mousemove', e => {
+    const [px, py] = pt(svg, e);
+    const i = Math.round((px - x0) / pw * (N - 1));
+    if (i < 0 || i >= N || py < y0 - 12 || py > y1 + 12) { cross.setAttribute('visibility', 'hidden'); hideTip(); return; }
+    const x = x0 + i / (N - 1) * pw;
+    cross.setAttribute('x1', x); cross.setAttribute('x2', x); cross.setAttribute('visibility', 'visible');
+    const html = fn(i, px, py, e);
+    if (html) showTip(e, html); else hideTip();
+  });
+  svg.addEventListener('mouseleave', () => { cross.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+// tooltip for the quarterly charts: nearest quarter under the pointer, entity from the hovered mark
+function quarterHover(svg, X) {
+  svg.addEventListener('mousemove', e => {
+    const hit = e.target.closest('[data-k]');
+    if (!hit) { hideTip(); return; }
+    const [px] = pt(svg, e);
+    const j = clamp(Math.round((px - X(0)) / (X(NQ - 1) - X(0)) * (NQ - 1)), 0, NQ - 1);
+    const k = hit.dataset.k;
+    if (k === '_other') {
+      const top = sum(RANKQ[j].slice(0, 8).map(q => byKey[q].q[j]));
+      showTip(e, `<b>The other 18 modalities</b><br><span class="m">${qLabel(j)}</span><br>${pct(100 - top)} of voices combined`);
+      return;
+    }
+    const t = byKey[k];
+    showTip(e, `${sw(t.color)}<b>${t.label}</b><br><span class="m">${qLabel(j)} · ${t.family}</span><br>rank ${t.rq[j]} of ${T.length} · ${pct(t.q[j])} of voices`);
+  });
+  svg.addEventListener('mouseleave', hideTip);
+}
+function legend(host, items) {
+  const d = document.createElement('div'); d.className = 'legend';
+  d.innerHTML = items.map(([c, label]) => `<span>${sw(c)}${label}</span>`).join('');
+  host.appendChild(d);
+}
+function techLegend(host, techs) {
+  const d = document.createElement('div'); d.className = 'legend';
+  d.innerHTML = FAM.map(f => {
+    const ms = techs.filter(t => t.family === f.name);
+    return ms.length ? `<div class="row"><span class="fam">${f.name}</span>${ms.map(t => `<span>${sw(t.color)}${t.short}</span>`).join('')}</div>` : '';
+  }).join('');
+  host.appendChild(d);
+}
+function yearTicks(svg, xOf, yTop, yBot, o = {}) {
+  YEARS.forEach(Y => {
+    const x = xOf(yearIdx(Y) - 0.5);
+    if (o.grid) line(svg, x, yTop, x, yBot, { stroke: C.grid });
+    line(svg, x, yBot, x, yBot + 6, { stroke: C.ink2 });
+    txt(svg, x, yBot + 17, String(Y), { anchor: 'middle', size: 11, fill: C.ink2 });
+    if (o.top) txt(svg, x, yTop - 10, String(Y), { anchor: 'middle', size: 11, fill: C.ink2 });
+  });
+}
+function quarterTicks(svg, X, y) {
+  Q.forEach((o, j) => {
+    const major = o.q === 1;
+    line(svg, X(j), y, X(j), y + (major ? 7 : 4), { stroke: major ? C.ink2 : '#B6B2A8' });
+    if (major) txt(svg, X(j), y + 18, String(o.y), { anchor: 'middle', size: 11, fill: C.ink2 });
+  });
+  txt(svg, X(0), y + 18, 'Q3 ’19', { anchor: 'middle', size: 10, fill: C.mute });
+  txt(svg, X(NQ - 1), y + 18, 'Q3 ’26', { anchor: 'middle', size: 10, fill: C.mute });
+}
+// consecutive runs of quarters in which a modality is inside the top K
+function runsTopK(t, K) {
+  const out = [];
+  let j = 0;
+  while (j < NQ) {
+    if (t.rq[j] > K) { j++; continue; }
+    const a = j;
+    while (j < NQ && t.rq[j] <= K) j++;
+    out.push([a, j - 1]);
+  }
+  return out;
+}
+
+// ───────────────────────────── 1 · ribbon ─────────────────────────────
+function drawRibbon(plot, leg) {
+  const W = 1180, H = 664, m = { l: 168, r: 160, t: 30, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const K = 8, gap = 3, cw = 12, s = (ph - gap * K) / 100, place = placer();
+  legend(leg, FAM.map(f => [f.color, f.name]));
+  const svg = mk(plot, W, H);
+  const X = j => m.l + j / (NQ - 1) * pw;
+  const cols = Q.map((_, j) => {
+    let y = m.t; const ns = [];
+    RANKQ[j].slice(0, K).forEach((k, r) => { const v = byKey[k].q[j]; ns.push({ k, r: r + 1, v, y0: y, y1: y + v * s }); y += v * s + gap; });
+    const rest = 100 - sum(ns.map(n => n.v));
+    ns.push({ k: '_other', r: 0, v: rest, y0: y, y1: y + rest * s });
+    return ns;
+  });
+  const fill = k => (k === '_other' ? C.other : byKey[k].color);
+  const gR = el('g', {}, svg), gC = el('g', {}, svg), gL = el('g', { 'pointer-events': 'none' }, svg);
+
+  const ribs = [];
+  for (let j = 0; j < NQ - 1; j++) for (const a of cols[j]) { const b = cols[j + 1].find(n => n.k === a.k); if (b) ribs.push({ a, b, j }); }
+  const weight = r => (r.a.k === '_other' ? 1e9 : r.a.v + r.b.v);
+  ribs.sort((p, q) => weight(q) - weight(p));           // thin ribbons drawn last, so they stay visible at crossings
+  for (const { a, b, j } of ribs) {
+    const x0 = X(j) + cw / 2, x1 = X(j + 1) - cw / 2, xm = (x0 + x1) / 2;
+    el('path', {
+      d: `M${x0},${a.y0}C${xm},${a.y0} ${xm},${b.y0} ${x1},${b.y0}L${x1},${b.y1}C${xm},${b.y1} ${xm},${a.y1} ${x0},${a.y1}Z`,
+      fill: fill(a.k), 'fill-opacity': a.k === '_other' ? 0.5 : 0.8, stroke: C.bg, 'stroke-width': 0.8, 'data-k': a.k,
+    }, gR);
+  }
+  cols.forEach((ns, j) => ns.forEach(n => el('rect', {
+    x: X(j) - cw / 2, y: n.y0, width: cw, height: Math.max(0.5, n.y1 - n.y0), fill: fill(n.k),
+    stroke: n.k === '_other' ? 'none' : edgeOf(byKey[n.k]), 'stroke-width': 0.5, 'data-k': n.k,
+  }, gC)));
+
+  // labels at both edges
+  const edge = (j, side) => {
+    const ns = cols[j], ys = spread(ns.map(n => (n.y0 + n.y1) / 2), 14);
+    ns.forEach((n, i) => {
+      const name = n.k === '_other' ? `${T.length - K} others` : byKey[n.k].short;
+      const parts = [[name, { 'font-weight': 600, fill: C.ink }], [n.v.toFixed(1) + '%', { dx: 7, fill: C.mute }]];
+      txt(gL, X(j) + side * (cw / 2 + 9), ys[i], parts, { anchor: side < 0 ? 'end' : 'start', size: 11.5 });
+    });
+  };
+  edge(0, -1); edge(NQ - 1, 1);
+  txt(gL, X(0) - cw / 2 - 9, m.t - 14, 'Rank 1 at top', { anchor: 'end', size: 10.5, fill: C.mute });
+  txt(gL, X(NQ - 1) + cw / 2 + 9, m.t - 14, 'Thickness = share', { size: 10.5, fill: C.mute });
+
+  // one label inside each run of top-8 membership
+  const node = (t, j) => cols[j].find(n => n.k === t.key);
+  const th = (t, j) => { const n = node(t, j); return n.y1 - n.y0; };
+  // long level stretches get a label inside the ribbon; short stays get a haloed one where there is room
+  const loose = [];
+  T.forEach(t => runsTopK(t, K).forEach(([a, b]) => {
+    let best = null;
+    for (let j = a + 1; j <= b - 1; j++) {
+      if (t.rq[j - 1] !== t.rq[j] || t.rq[j + 1] !== t.rq[j]) continue;
+      if ((a === 0 && j < 7) || (b === NQ - 1 && j > NQ - 8)) continue;
+      const h = Math.min(th(t, j - 1), th(t, j), th(t, j + 1));
+      if (h >= 15 && (!best || h > best.h)) best = { j, h };
+    }
+    if (!best) { if (a > 0 && b < NQ - 1) loose.push({ t, a, b }); return; }
+    const n = node(t, best.j), y = (n.y0 + n.y1) / 2, size = best.h >= 28 ? 12.5 : 11;
+    txt(gL, X(best.j), y, t.short, { anchor: 'middle', size, weight: 600, fill: onFill(mix(C.bg, t.color, 0.8)) });
+    place.add(X(best.j), y, t.short, size, 'middle');
+  }));
+  loose.forEach(({ t, a, b }) => {
+    const js = [];
+    for (let j = a; j <= b; j++) js.push(j);
+    js.sort((p, q) => th(t, q) - th(t, p));
+    for (const j of js) {
+      if (th(t, j) < 11) break;
+      const n = node(t, j), y = (n.y0 + n.y1) / 2;
+      if (!place.tryAdd(X(j), y, t.short, 10.5, 'middle')) continue;
+      txt(gL, X(j), y, t.short, { anchor: 'middle', size: 10.5, weight: 600, fill: C.ink, halo: true, haloW: 3 });
+      break;
+    }
+  });
+
+  quarterTicks(svg, X, H - m.b + 4);
+  bindHL(svg); quarterHover(svg, X);
+}
+
+// ───────────────────────────── 2 · spindle ─────────────────────────────
+function drawSpindle(plot) {
+  const W = 1180, m = { l: 156, r: 168, t: 30, b: 86 }, pw = W - m.l - m.r, s = 2.4, pad = 10, famH = 30;
+  let y = m.t; const lanes = [], heads = []; let prev = null;
+  LANES.forEach(t => {
+    if (t.family !== prev) { y += famH; heads.push({ name: t.family, y: y - 13 }); prev = t.family; }
+    const h = Math.max(t.peak * s, 6);
+    lanes.push({ t, yc: y + h / 2, h });
+    y += h + pad;
+  });
+  const yEnd = y, H = yEnd + m.b;
+  const svg = mk(plot, W, H);
+  const mx = i => m.l + i / (N - 1) * pw;
+  yearTicks(svg, mx, m.t + 6, yEnd, { grid: true, top: true });
+  heads.forEach(h => {
+    el('rect', { x: 0, y: h.y - 6, width: 11, height: 11, fill: famColor[h.name] }, svg);
+    txt(svg, 17, h.y, h.name, { size: 12, weight: 700, fill: C.ink, halo: true });
+    txt(svg, W - m.r + 12, h.y, 'peak share · month', { size: 10, fill: C.mute });
+  });
+  const xs = D.months.map((_, i) => mx(i));
+  lanes.forEach(({ t, yc, h }) => {
+    line(svg, m.l, yc, m.l + pw, yc, { stroke: '#D5D1C7', w: 0.75 });
+    // draw the spindle only where there is a share to show, so months at zero stay an empty lane
+    let d = '';
+    for (let i = 0; i < N;) {
+      if (t.share[i] < 0.05) { i++; continue; }
+      const a = i;
+      while (i < N && t.share[i] >= 0.05) i++;
+      const idx = []; for (let n = Math.max(0, a - 1); n <= Math.min(N - 1, i); n++) idx.push(n);
+      d += poly(idx.map(n => xs[n]), idx.map(n => yc - t.share[n] * s / 2), idx.map(n => yc + t.share[n] * s / 2));
+    }
+    el('path', { d, fill: t.color, stroke: edgeOf(t), 'stroke-width': 0.8, 'stroke-linejoin': 'round', 'data-k': t.key }, svg);
+    const px = mx(t.peakIdx);
+    if (t.peak < 4) el('circle', { cx: px, cy: yc - h / 2 - 4, r: 2, fill: C.ink }, svg);      // a bar would swamp a hairline lane
+    else line(svg, px, yc - h / 2 - 3, px, yc + h / 2 + 3, { stroke: C.ink, w: 1.1 });
+    txt(svg, m.l - 10, yc, t.short, { anchor: 'end', size: 11.5, fill: C.ink, weight: 500 });
+    txt(svg, W - m.r + 12, yc, [[pct(t.peak), { 'font-weight': 600, fill: C.ink }], [' · ' + fmtMonth(t.peakIdx), { fill: C.mute }]], { size: 11 });
+  });
+  // thickness key
+  const ky = yEnd + 58;
+  txt(svg, m.l, ky, 'Band thickness = share of voices, same scale in every lane:', { size: 11, fill: C.ink2 });
+  let kx = m.l + 332;
+  [2, 5, 10, 20].forEach(v => {
+    el('rect', { x: kx, y: ky - v * s / 2, width: 26, height: v * s, fill: '#B9B4A7' }, svg);
+    txt(svg, kx + 32, ky, v + '%', { size: 11, fill: C.ink2 });
+    kx += 76;
+  });
+  txt(svg, kx + 10, ky, [['│', { fill: C.ink, 'font-weight': 700 }], [' or ', {}], ['●', { fill: C.ink }], [' marks each lane’s peak', {}]], { size: 11, fill: C.ink2 });
+  monthHover(svg, m.l, pw, m.t + 6, yEnd, (i, px, py) => {
+    let best = lanes[0];
+    lanes.forEach(l => { if (Math.abs(py - l.yc) - l.h / 2 < Math.abs(py - best.yc) - best.h / 2) best = l; });
+    const t = best.t; setHL(svg, t.key);
+    return `${sw(t.color)}<b>${t.label}</b><br><span class="m">${fmtMonth(i)} · ${t.family}</span><br>${pct(t.share[i])} of voices · rank ${t.rm[i]} of ${T.length}<br><span class="m">${t.authors[i]} unique authors that month (unsmoothed)</span>`;
+  });
+  svg.addEventListener('mouseleave', () => setHL(svg, null));
+}
+
+// ───────────────────────────── 3a · share lines ─────────────────────────────
+const TRIO = ['ifs', 'metta', 'jhanas'];
+function drawLines(plot, leg) {
+  const W = 1180, H = 470, m = { l: 46, r: 150, t: 26, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b, YM = 25;
+  legend(leg, [...TRIO.map(k => [byKey[k].color, byKey[k].short]), ['#D3CFC5', 'the other 23 modalities (hover to identify)']]);
+  const svg = mk(plot, W, H);
+  const mx = i => m.l + i / (N - 1) * pw, yv = v => m.t + ph * (1 - v / YM);
+  for (let v = 0; v <= YM; v += 5) {
+    line(svg, m.l, yv(v), m.l + pw, yv(v), { stroke: v ? C.grid : C.ink2 });
+    txt(svg, m.l - 8, yv(v), v + (v === YM ? '%' : ''), { anchor: 'end', size: 11, fill: C.mute });
+  }
+  yearTicks(svg, mx, m.t, m.t + ph);
+  const xs = D.months.map((_, i) => mx(i));
+  T.filter(t => !TRIO.includes(t.key)).forEach(t => {
+    el('path', { d: path(xs, t.share.map(yv)), fill: 'none', stroke: '#D3CFC5', 'stroke-width': 1.1, 'stroke-linejoin': 'round', class: 'ghost', 'data-g': t.key }, svg);
+  });
+  const trio = TRIO.map(k => byKey[k]);
+  // largest overall outside the trio: the first one and any that was largest for three months or more get a name
+  [...new Set(RANKM.map(r => r[0]))].filter(k => !TRIO.includes(k)).forEach(k => {
+    const t = byKey[k], tops = D.months.map((_, i) => i).filter(i => RANKM[i][0] === k);
+    if (tops[0] !== 0 && tops.length < 3) return;
+    el('path', { d: path(xs, t.share.map(yv)), fill: 'none', stroke: '#A29D90', 'stroke-width': 1.5, 'stroke-linejoin': 'round', 'pointer-events': 'none' }, svg);
+    const i = tops[Math.min(1, tops.length - 1)], last = tops[tops.length - 1];
+    txt(svg, mx(i) + 5, yv(t.share[i]) - 10, `${t.short} largest ${tops.length === 1 ? 'in' : 'until'} ${fmtMonth(last)}`, { size: 10.5, fill: C.ink2, halo: true });
+  });
+  trio.forEach(t => el('path', { d: path(xs, t.share.map(yv)), fill: 'none', stroke: C.bg, 'stroke-width': 5, 'stroke-linejoin': 'round' }, svg));
+  trio.forEach(t => el('path', { d: path(xs, t.share.map(yv)), fill: 'none', stroke: t.color, 'stroke-width': 2.4, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg));
+  // every crossing among the three
+  for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) for (let i = 0; i < N - 1; i++) {
+    const d0 = trio[a].share[i] - trio[b].share[i], d1 = trio[a].share[i + 1] - trio[b].share[i + 1];
+    if (d0 * d1 >= 0) continue;
+    const u = d0 / (d0 - d1), v = trio[a].share[i] + (trio[a].share[i + 1] - trio[a].share[i]) * u;
+    el('circle', { cx: mx(i + u), cy: yv(v), r: 3.6, fill: C.bg, stroke: C.ink, 'stroke-width': 1.3 }, svg);
+  }
+  // peaks
+  trio.forEach(t => {
+    const x = mx(t.peakIdx), y = yv(t.peak);
+    el('circle', { cx: x, cy: y, r: 3.2, fill: t.color, stroke: C.bg, 'stroke-width': 1.5 }, svg);
+    txt(svg, x, y - 13, `${t.short} peaks at ${pct(t.peak)}, ${fmtMonth(t.peakIdx)}`, { anchor: 'middle', size: 11, fill: C.ink, halo: true });
+  });
+  // changes in which of the three is largest (lasting at least two months)
+  const biggest = D.months.map((_, i) => trio.slice().sort((p, q) => q.share[i] - p.share[i])[0]);
+  const changes = [];
+  for (let i = 1; i < N - 1; i++) if (biggest[i] !== biggest[i - 1] && biggest[i + 1] === biggest[i]) changes.push({ i, t: biggest[i] });
+  const late = changes.filter(c => c.i > 12);
+  if (late.length) {
+    const xa = mx(avg(late.map(c => c.i)) - 0.5), ya = yv(avg(late.map(c => c.t.share[c.i])));
+    line(svg, xa, yv(24.5), xa, ya - 8, { stroke: C.ink2, w: 0.9 });
+    let since = late[0].i - 1;
+    while (since > 0 && RANKM[since - 1][0] === 'ifs') since--;
+    txt(svg, xa - 7, yv(24.1), `IFS is the largest from ${fmtMonth(since)}`, { anchor: 'end', size: 11, weight: 600, fill: C.ink, halo: true });
+    txt(svg, xa - 7, yv(23.0), 'then ' + late.map(c => `${c.t.short} from ${fmtMonth(c.i)}`).join(', '), { anchor: 'end', size: 11, fill: C.ink, halo: true });
+  }
+  // end labels
+  const ys = spread(trio.map(t => yv(t.share[N - 1])), 15);
+  trio.forEach((t, n) => {
+    el('circle', { cx: mx(N - 1), cy: yv(t.share[N - 1]), r: 3.6, fill: t.color, stroke: C.bg, 'stroke-width': 1.5 }, svg);
+    txt(svg, mx(N - 1) + 10, ys[n], [[t.short, { 'font-weight': 600, fill: C.ink }], [pct(t.share[N - 1]), { dx: 7, fill: C.mute }]], { size: 12 });
+  });
+  txt(svg, mx(N - 1) + 10, m.t - 12, 'Aug 2026', { size: 10.5, fill: C.mute });
+  let ghost = null;
+  svg.addEventListener('mouseover', e => {
+    if (ghost) { ghost.setAttribute('stroke', '#D3CFC5'); ghost.setAttribute('stroke-width', 1.1); ghost = null; }
+    const g = e.target.closest('.ghost');
+    if (g) { ghost = g; g.setAttribute('stroke', byKey[g.dataset.g].color); g.setAttribute('stroke-width', 2); }
+  });
+  monthHover(svg, m.l, pw, m.t, m.t + ph, i => {
+    const rows = trio.slice().sort((p, q) => q.share[i] - p.share[i]);
+    if (ghost) rows.push(byKey[ghost.dataset.g]);
+    return `<b>${fmtMonth(i)}</b><table>` + rows.map(t => `<tr><td>${sw(t.color)}${t.short}</td><td class="n">${pct(t.share[i])}</td><td class="n m">rank ${t.rm[i]}</td></tr>`).join('') + '</table>';
+  });
+}
+
+// ───────────────────────────── 3b · small multiples ─────────────────────────────
+function drawMultiples(plot) {
+  const W = 1180, cols = 4, cellW = W / cols, m = { l: 30, r: 26, t: 34, b: 20 }, pw = cellW - m.l - m.r, ph = 66, YM = 25;
+  const rowH = m.t + ph + m.b + 6, famH = 28;
+  const famRows = FAM.map(f => Math.ceil(LANES.filter(t => t.family === f.name).length / cols));
+  const H = sum(famRows) * rowH + FAM.length * famH + 4;
+  const svg = mk(plot, W, H);
+  const panels = [];
+  FAM.forEach((f, fi) => {
+    const top = sum(famRows.slice(0, fi)) * rowH + fi * famH;
+    el('rect', { x: 0, y: top + 6, width: 11, height: 11, fill: f.color }, svg);
+    txt(svg, 17, top + 12, f.name, { size: 12, weight: 700, fill: C.ink });
+    line(svg, 0, top + 24, W, top + 24, { stroke: C.grid });
+    LANES.filter(t => t.family === f.name).forEach((t, n) => {
+      const ci = n % cols, x0 = ci * cellW + m.l, y0 = top + famH + Math.floor(n / cols) * rowH + m.t;
+      const mx = i => x0 + i / (N - 1) * pw, yv = v => y0 + ph * (1 - v / YM);
+      txt(svg, x0, y0 - 21, t.short, { size: 11.5, weight: 600, fill: C.ink });
+      [10, 20].forEach(v => {
+        line(svg, x0, yv(v), x0 + pw, yv(v), { stroke: C.grid, w: 0.8 });
+        if (ci === 0) txt(svg, x0 - 5, yv(v), v + '%', { anchor: 'end', size: 9, fill: C.mute });
+      });
+      const xs = D.months.map((_, i) => mx(i));
+      el('path', { d: poly(xs, t.share.map(yv), t.share.map(() => yv(0))), fill: t.color, 'data-k': t.key }, svg);
+      el('path', { d: path(xs, t.share.map(yv)), fill: 'none', stroke: edgeOf(t), 'stroke-width': 1.2, 'stroke-linejoin': 'round', 'data-k': t.key }, svg);
+      line(svg, x0, yv(0), x0 + pw, yv(0), { stroke: C.ink2, w: 0.9 });
+      YEARS.forEach(Y => {
+        const x = mx(yearIdx(Y) - 0.5);
+        line(svg, x, yv(0), x, yv(0) + 3, { stroke: C.ink2, w: 0.8 });
+        txt(svg, x, yv(0) + 11, '’' + String(Y).slice(2), { anchor: 'middle', size: 9, fill: C.mute });
+      });
+      const px = mx(t.peakIdx), py = yv(t.peak);
+      el('circle', { cx: px, cy: py, r: 2.3, fill: C.ink }, svg);
+      const anchor = t.peakIdx < N * 0.3 ? 'start' : (t.peakIdx > N * 0.7 ? 'end' : 'middle');
+      const peakLbl = txt(svg, px + (anchor === 'start' ? -2 : anchor === 'end' ? 2 : 0), Math.max(y0 - 1, py - 9), [[pct(t.peak), { 'font-weight': 600, fill: C.ink }], [' ' + fmtMonthShort(t.peakIdx), { fill: C.mute }]], { anchor, size: 10, halo: true, haloW: 2.5 });
+      const cross = line(svg, 0, y0, 0, yv(0), { stroke: C.ink, opacity: 0.5 });
+      cross.setAttribute('visibility', 'hidden');
+      const val = txt(svg, x0 + pw, y0 - 21, '', { anchor: 'end', size: 11, weight: 600, fill: C.ink, halo: true });
+      panels.push({ t, x0, y0, mx, cross, val, peakLbl });
+    });
+  });
+  const clear = () => { panels.forEach(p => { p.cross.setAttribute('visibility', 'hidden'); p.val.textContent = ''; }); hideTip(); };
+  svg.addEventListener('mousemove', e => {
+    const [px, py] = pt(svg, e);
+    const p = panels.find(q => px >= q.x0 - 6 && px <= q.x0 + pw + 6 && py >= q.y0 - 30 && py <= q.y0 + ph + 14);
+    if (!p) { clear(); return; }
+    const i = clamp(Math.round((px - p.x0) / pw * (N - 1)), 0, N - 1);
+    panels.forEach(q => {
+      q.cross.setAttribute('x1', q.mx(i)); q.cross.setAttribute('x2', q.mx(i)); q.cross.setAttribute('visibility', 'visible');
+      q.val.textContent = pct(q.t.share[i]);
+    });
+    showTip(e, `${sw(p.t.color)}<b>${p.t.label}</b><br><span class="m">${fmtMonth(i)}</span><br>${pct(p.t.share[i])} of voices · rank ${p.t.rm[i]} of ${T.length}`);
+  });
+  svg.addEventListener('mouseleave', clear);
+}
+
+// ───────────────────────────── 4 · fixed-order stack ─────────────────────────────
+function drawStack(plot, leg) {
+  const W = 1180, H = 650, m = { l: 52, r: 178, t: 62, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const famMean = f => sum(T.filter(t => t.family === f.name).map(t => t.mean));
+  const famOrder = FAM.slice().sort((a, b) => famMean(b) - famMean(a));       // largest family on the baseline
+  const order = famOrder.flatMap(f => T.filter(t => t.family === f.name).sort((a, b) => b.mean - a.mean));
+  techLegend(leg, order);
+  const svg = mk(plot, W, H);
+  const mx = i => m.l + i / (N - 1) * pw, yv = v => m.t + ph * (1 - v / 100);
+  const lo = {}, hi = {}, cum = new Array(N).fill(0);
+  order.forEach(t => { lo[t.key] = cum.slice(); t.share.forEach((v, i) => { cum[i] += v; }); hi[t.key] = cum.slice(); });
+  const xs = D.months.map((_, i) => mx(i));
+  [0, 25, 50, 75, 100].forEach(v => txt(svg, m.l - 8, yv(v), v + (v === 100 ? '%' : ''), { anchor: 'end', size: 11, fill: C.mute }));
+  order.forEach(t => el('path', { d: poly(xs, hi[t.key].map(yv), lo[t.key].map(yv)), fill: t.color, stroke: C.bg, 'stroke-width': 0.7, 'stroke-linejoin': 'round', 'data-k': t.key }, svg));
+  const gL = el('g', { 'pointer-events': 'none' }, svg);
+  [25, 50, 75].forEach(v => line(gL, m.l, yv(v), m.l + pw, yv(v), { stroke: '#FFFFFF', w: 0.8, opacity: 0.45, dash: '2 4' }));
+  famOrder.forEach((f, fi) => {
+    const ms = order.filter(t => t.family === f.name), first = ms[0], last = ms[ms.length - 1];
+    if (fi < famOrder.length - 1) el('path', { d: path(xs, hi[last.key].map(yv)), fill: 'none', stroke: C.bg, 'stroke-width': 3 }, gL);
+    const yb0 = yv(lo[first.key][N - 1]), yb1 = yv(hi[last.key][N - 1]), xb = m.l + pw + 9;
+    line(gL, xb, yb1 + 3, xb, yb0 - 3, { stroke: f.color, w: 4 });
+    const a = hi[last.key][0] - lo[first.key][0], b = hi[last.key][N - 1] - lo[first.key][N - 1];
+    txt(gL, xb + 10, (yb0 + yb1) / 2 - 8, f.name, { size: 12, weight: 700, fill: C.ink });
+    txt(gL, xb + 10, (yb0 + yb1) / 2 + 8, `${a.toFixed(0)}% → ${b.toFixed(0)}%`, { size: 11, fill: C.mute });
+  });
+  txt(gL, m.l + pw + 19, m.t - 12, 'Family share, Jun ’19 → Aug ’26', { size: 10, fill: C.mute });
+  // direct labels where a band stays thick enough
+  // (the label must fit a flat rectangle inside the band, so sloping bands do not clip it)
+  const step = pw / (N - 1);
+  order.forEach(t => {
+    for (const size of [13, 11.5, 10]) {
+      const half = Math.ceil((t.short.length * size * 0.56 / 2 + 4) / step);
+      let best = null;
+      for (let i = half + 1; i < N - half - 1; i++) {
+        let top = Infinity, bot = -Infinity;
+        for (let d = -half; d <= half; d++) { top = Math.min(top, hi[t.key][i + d]); bot = Math.max(bot, lo[t.key][i + d]); }
+        if (!best || top - bot > best.free) best = { i, free: top - bot, mid: (top + bot) / 2 };
+      }
+      if (!best || best.free * ph / 100 < size * (size > 12 ? 2.2 : 1.35)) continue;
+      txt(gL, mx(best.i), yv(best.mid), t.short, { anchor: 'middle', size, weight: 600, fill: onFill(t.color) });
+      break;
+    }
+  });
+  // strip naming the largest modality in each period
+  const sy = m.t - 38, sh = 17, half = pw / (N - 1) / 2;
+  txt(svg, m.l - 8, sy + sh / 2, 'Largest', { anchor: 'end', size: 10.5, fill: C.mute });
+  const gStrip = el('g', {}, svg), gStripL = el('g', { 'pointer-events': 'none' }, svg);
+  let a = 0;
+  const runKeys = [];                                    // a modality back on the strip right after a one-off blip is not named twice
+  for (let i = 1; i <= N; i++) {
+    if (i < N && RANKM[i][0] === RANKM[a][0]) continue;
+    const t = byKey[RANKM[a][0]], x0 = Math.max(m.l, mx(a) - half), x1 = Math.min(m.l + pw, mx(i - 1) + half);
+    runKeys.push(t.key);
+    el('rect', { x: x0, y: sy, width: x1 - x0, height: sh, fill: t.color, stroke: C.bg, 'stroke-width': 1, 'data-k': t.key }, gStrip);
+    if (x1 - x0 > 60) txt(gStripL, (x0 + x1) / 2, sy + sh / 2 + 0.5, t.short, { anchor: 'middle', size: 10.5, weight: 600, fill: onFill(t.color) });
+    else if (runKeys[runKeys.length - 3] !== t.key) {    // brief runs are named above the strip
+      line(gStripL, (x0 + x1) / 2, sy - 5, (x0 + x1) / 2, sy - 1, { stroke: C.ink2, w: 0.9 });
+      txt(gStripL, (x0 + x1) / 2, sy - 12, `${t.short}, ${i - a} mo`, { anchor: a === 0 ? 'start' : 'middle', size: 10, fill: C.ink2 });
+    }
+    a = i;
+  }
+  yearTicks(svg, mx, m.t, m.t + ph);
+  line(svg, m.l, m.t + ph, m.l + pw, m.t + ph, { stroke: C.ink2 });
+  bindHL(svg);
+  monthHover(svg, m.l, pw, sy, m.t + ph, (i, px, py) => {
+    const v = (m.t + ph - py) / ph * 100;
+    const t = order.find(q => v >= lo[q.key][i] && v < hi[q.key][i]);
+    const fams = famOrder.slice().reverse().map(f => `<tr><td>${sw(f.color)}${f.name}</td><td class="n">${pct(sum(T.filter(q => q.family === f.name).map(q => q.share[i])))}</td></tr>`).join('');
+    const big = byKey[RANKM[i][0]];
+    return `<b>${fmtMonth(i)}</b>` + (t ? `<br>${sw(t.color)}<b>${t.label}</b>: ${pct(t.share[i])} · rank ${t.rm[i]}` : '')
+      + `<br><span class="m">Largest: ${big.short} (${pct(big.share[i])})</span><table style="margin-top:4px">${fams}</table>`;
+  });
+}
+
+// ───────────────────────────── 5 · variable-width bump ─────────────────────────────
+function drawBump(plot, leg) {
+  const W = 1180, K = 8, rowH = 58, m = { l: 196, r: 158, t: 50, b: 82 }, pw = W - m.l - m.r, ph = rowH * (K + 1), H = m.t + ph + m.b, s = 1.85;
+  legend(leg, FAM.map(f => [f.color, f.name]));
+  const svg = mk(plot, W, H), place = placer();
+  const X = j => m.l + j / (NQ - 1) * pw, Y = r => m.t + rowH * (Math.min(r, K + 1) - 0.5);
+  el('rect', { x: m.l - 16, y: m.t + rowH * K, width: pw + 32, height: rowH, fill: '#F0EDE5' }, svg);
+  txt(svg, 6, Y(K + 1), 'outside top 8', { size: 10.5, fill: C.mute });
+  txt(svg, 6, m.t - 16, 'Rank', { size: 10.5, fill: C.mute });
+  for (let r = 1; r <= K; r++) {
+    line(svg, m.l - 16, Y(r), m.l + pw + 16, Y(r), { stroke: C.grid });
+    txt(svg, 10, Y(r), String(r), { size: 13, weight: 700, fill: C.mute });
+  }
+  const band = P => {
+    const top = [], bot = [];
+    for (let i = 0; i < P.length - 1; i++) for (let n = 0; n <= 14; n++) {
+      const u = n / 14, e = u * u * (3 - 2 * u), x = P[i].x + (P[i + 1].x - P[i].x) * u;
+      const y = P[i].y + (P[i + 1].y - P[i].y) * e, w = P[i].w + (P[i + 1].w - P[i].w) * u;
+      top.push(`${x.toFixed(1)},${(y - w / 2).toFixed(1)}`); bot.push(`${x.toFixed(1)},${(y + w / 2).toFixed(1)}`);
+    }
+    return 'M' + top.join('L') + 'L' + bot.reverse().join('L') + 'Z';
+  };
+  const shapes = [];
+  T.forEach(t => runsTopK(t, K).forEach(([a, b]) => {
+    const P = [];
+    // tails keep the modality's real share as their width while it sits outside the top eight
+    if (a > 0) P.push({ x: X(a - 1), y: Y(K + 1), w: Math.max(1.5, t.q[a - 1] * s) });
+    for (let j = a; j <= b; j++) P.push({ x: X(j), y: Y(t.rq[j]), w: Math.max(1.5, t.q[j] * s) });
+    if (b < NQ - 1) P.push({ x: X(b + 1), y: Y(K + 1), w: Math.max(1.5, t.q[b + 1] * s) });
+    shapes.push({ t, a, b, P });
+  }));
+  shapes.sort((p, q) => q.t.mean - p.t.mean);
+  const g = el('g', {}, svg), gL = el('g', { 'pointer-events': 'none' }, svg);
+  shapes.forEach(sh => el('path', { d: band(sh.P), fill: sh.t.color, stroke: edgeOf(sh.t), 'stroke-width': 0.8, 'stroke-linejoin': 'round', 'data-k': sh.t.key }, g));
+  const name = (t, j, side) => (side < 0
+    ? [[t.short, { 'font-weight': 600, fill: C.ink }], [t.q[j].toFixed(1) + '%', { dx: 7, fill: C.mute }]]
+    : [[t.short, { 'font-weight': 600, fill: C.ink }], [t.q[j].toFixed(1) + '%', { dx: 7, fill: C.mute }]]);
+  T.forEach(t => {
+    if (t.rq[0] <= K) txt(gL, X(0) - 14, Y(t.rq[0]), name(t, 0, -1), { anchor: 'end', size: 11.5 });
+    if (t.rq[NQ - 1] <= K) txt(gL, X(NQ - 1) + 14, Y(t.rq[NQ - 1]), name(t, NQ - 1, 1), { size: 11.5 });
+  });
+  // changes at rank 1: a tick at the exact quarter, the label centred on it unless two changes are adjacent
+  const shifts = [];
+  for (let j = 1; j < NQ; j++) if (RANKQ[j][0] !== RANKQ[j - 1][0]) shifts.push(j);
+  shifts.forEach((j, n) => {
+    const t = byKey[RANKQ[j][0]], top = Y(1) - t.q[j] * s / 2, label = `${t.short} moves to rank 1 at ${t.q[j].toFixed(0)}%`;
+    const nearNext = n + 1 < shifts.length && X(shifts[n + 1]) - X(j) < 150, nearPrev = n > 0 && X(j) - X(shifts[n - 1]) < 150;
+    const anchor = nearNext ? 'end' : nearPrev ? 'start' : 'middle', ly = top - 13 - (nearPrev ? 14 : 0);
+    line(gL, X(j), ly + (anchor === 'middle' ? 7 : -5), X(j), top - 2, { stroke: C.ink, w: 1 });
+    txt(gL, X(j) + (anchor === 'end' ? -5 : anchor === 'start' ? 5 : 0), ly, label, { anchor, size: 11, fill: C.ink, weight: 600, halo: true });
+    place.add(X(j), ly, label, 11, anchor);
+  });
+  // name each entry into the top eight where the name does not collide with another one
+  shapes.filter(sh => sh.a > 0).sort((p, q) => (q.b - q.a) - (p.b - p.a)).forEach(sh => {
+    const t = sh.t, opts = [];
+    for (let j = sh.a; j <= Math.min(sh.b, sh.a + 2); j++) {
+      const w = t.q[j] * s;
+      opts.push([X(j) + 2, Y(t.rq[j]) - w / 2 - 8], [X(j) + 2, Y(t.rq[j]) + w / 2 + 9]);
+    }
+    for (const [x, y] of opts) {
+      if (!place.tryAdd(x, y, t.short, 10.5, 'middle')) continue;
+      txt(gL, x, y, t.short, { anchor: 'middle', size: 10.5, fill: C.ink, weight: 500, halo: true, haloW: 3 });
+      break;
+    }
+  });
+  const base = m.t + ph;
+  quarterTicks(svg, X, base + 4);
+  const ky = H - 26;
+  txt(svg, m.l, ky, 'Line width = share of voices:', { size: 11, fill: C.ink2 });
+  let kx = m.l + 172;
+  [5, 10, 20].forEach(v => {
+    el('rect', { x: kx, y: ky - v * s / 2, width: 34, height: v * s, fill: '#B9B4A7' }, svg);
+    txt(svg, kx + 40, ky, v + '%', { size: 11, fill: C.ink2 });
+    kx += 84;
+  });
+  txt(svg, kx + 8, ky, 'Tails run to and from the shaded strip when a modality enters or leaves the top eight.', { size: 11, fill: C.mute });
+  bindHL(svg); quarterHover(svg, X);
+}
+
+// ───────────────────────────── 6 · lasagna ─────────────────────────────
+// zero keeps the empty-cell colour; any share above zero starts at a visibly tinted step
+const RAMP_ZERO = '#F5F2EA';
+const RAMP = [[0, '#DCEBED'], [0.2, '#C2DDE2'], [0.45, '#8FC0CC'], [0.68, '#3F8AA3'], [0.86, '#1B6B85'], [1, '#0A3442']];
+const RAMP_MAX = 24;
+function ramp(v) {
+  if (v < 0.05) return RAMP_ZERO;
+  const u = Math.sqrt(clamp(v / RAMP_MAX, 0, 1));
+  for (let n = 1; n < RAMP.length; n++) if (u <= RAMP[n][0]) return mix(RAMP[n - 1][1], RAMP[n][1], (u - RAMP[n - 1][0]) / (RAMP[n][0] - RAMP[n - 1][0]));
+  return RAMP[RAMP.length - 1][1];
+}
+function laneRows(m, rh, rowGap, famH) {
+  let y = m.t; const rows = [], heads = []; let prev = null;
+  LANES.forEach(t => {
+    if (t.family !== prev) { y += famH; heads.push({ name: t.family, y: y - 12 }); prev = t.family; }
+    rows.push({ t, y });
+    y += rh + rowGap;
+  });
+  return { rows, heads, yEnd: y - rowGap };
+}
+function drawLasagna(plot) {
+  const W = 1180, m = { l: 156, r: 168, t: 26, b: 84 }, pw = W - m.l - m.r, cw = pw / N, rh = 17;
+  const { rows, heads, yEnd } = laneRows(m, rh, 2, 28);
+  const H = yEnd + m.b;
+  const svg = mk(plot, W, H);
+  const cx = i => m.l + i * cw;
+  heads.forEach(h => {
+    el('rect', { x: 0, y: h.y - 6, width: 11, height: 11, fill: famColor[h.name] }, svg);
+    txt(svg, 17, h.y, h.name, { size: 12, weight: 700, fill: C.ink });
+    txt(svg, W - m.r + 12, h.y, 'peak share · month', { size: 10, fill: C.mute });
+  });
+  const g = el('g', { 'shape-rendering': 'crispEdges' }, svg);
+  rows.forEach(({ t, y }) => {
+    t.share.forEach((v, i) => el('rect', { x: cx(i), y, width: cw + 0.4, height: rh, fill: ramp(v) }, g));
+    el('circle', { cx: cx(t.peakIdx) + cw / 2, cy: y + rh / 2, r: 2.4, fill: lum(ramp(t.peak)) < 146 ? '#FFFFFF' : C.ink }, svg);
+    txt(svg, m.l - 10, y + rh / 2, t.short, { anchor: 'end', size: 11.5, fill: C.ink, weight: 500 });
+    txt(svg, W - m.r + 12, y + rh / 2, [[pct(t.peak), { 'font-weight': 600, fill: C.ink }], [' · ' + fmtMonth(t.peakIdx), { fill: C.mute }]], { size: 11 });
+  });
+  YEARS.forEach(Y => {
+    const x = cx(yearIdx(Y));
+    line(svg, x, m.t + 14, x, yEnd, { stroke: C.bg, w: 1.4 });
+    line(svg, x, yEnd, x, yEnd + 6, { stroke: C.ink2 });
+    txt(svg, x, yEnd + 17, String(Y), { anchor: 'middle', size: 11, fill: C.ink2 });
+  });
+  // colour key
+  const ky = yEnd + 50, kw = 300, kx = m.l + 200;
+  txt(svg, m.l, ky + 6, 'Share of voices (√ scale):', { size: 11, fill: C.ink2 });
+  el('rect', { x: kx - 44, y: ky, width: 22, height: 12, fill: RAMP_ZERO, stroke: '#CFCBC0', 'stroke-width': 0.8 }, svg);
+  txt(svg, kx - 33, ky + 24, 'none', { anchor: 'middle', size: 10, fill: C.mute });
+  for (let n = 0; n < 150; n++) el('rect', { x: kx + n * kw / 150, y: ky, width: kw / 150 + 0.4, height: 12, fill: ramp(Math.max(0.05, (n / 149) ** 2 * RAMP_MAX)), 'shape-rendering': 'crispEdges' }, svg);
+  [0.1, 1, 2, 5, 10, 15, 20].forEach(v => {
+    const x = kx + Math.sqrt(v / RAMP_MAX) * kw;
+    line(svg, x, ky + 12, x, ky + 16, { stroke: C.ink2 });
+    txt(svg, x, ky + 24, v + '%', { anchor: 'middle', size: 10, fill: C.mute });
+  });
+  el('circle', { cx: kx + kw + 36, cy: ky + 6, r: 2.4, fill: C.ink }, svg);
+  txt(svg, kx + kw + 44, ky + 6, 'peak month of each row', { size: 11, fill: C.ink2 });
+  const box = el('rect', { width: cw, height: rh, fill: 'none', stroke: C.ink, 'stroke-width': 1.5, visibility: 'hidden', 'pointer-events': 'none' }, svg);
+  svg.addEventListener('mousemove', e => {
+    const [px, py] = pt(svg, e);
+    const i = Math.floor((px - m.l) / cw), row = rows.find(r => py >= r.y - 1 && py <= r.y + rh + 1);
+    if (!row || i < 0 || i >= N) { box.setAttribute('visibility', 'hidden'); hideTip(); return; }
+    box.setAttribute('x', cx(i)); box.setAttribute('y', row.y); box.setAttribute('visibility', 'visible');
+    const t = row.t;
+    showTip(e, `${sw(famColor[t.family])}<b>${t.label}</b><br><span class="m">${fmtMonth(i)} · ${t.family}</span><br>${pct(t.share[i])} of voices · rank ${t.rm[i]} of ${T.length}<br><span class="m">${t.authors[i]} unique authors that month (unsmoothed)</span>`);
+  });
+  svg.addEventListener('mouseleave', () => { box.setAttribute('visibility', 'hidden'); hideTip(); });
+}
+
+// ───────────────────────────── 7 · horizon ─────────────────────────────
+function drawHorizon(plot) {
+  const W = 1180, m = { l: 156, r: 168, t: 26, b: 84 }, pw = W - m.l - m.r, rh = 25, B = 6, NB = 4;
+  const { rows, heads, yEnd } = laneRows(m, rh, 5, 28);
+  const H = yEnd + m.b;
+  const svg = mk(plot, W, H);
+  const mx = i => m.l + i / (N - 1) * pw;
+  const shades = c => [mix(C.bg, c, 0.3), mix(C.bg, c, 0.58), mix(C.bg, c, 0.86), mix(c, '#000000', 0.42)];
+  YEARS.forEach(Y => line(svg, mx(yearIdx(Y) - 0.5), m.t + 14, mx(yearIdx(Y) - 0.5), yEnd, { stroke: C.grid }));
+  yearTicks(svg, mx, m.t, yEnd);
+  heads.forEach(h => {
+    el('rect', { x: 0, y: h.y - 6, width: 11, height: 11, fill: famColor[h.name] }, svg);
+    txt(svg, 17, h.y, h.name, { size: 12, weight: 700, fill: C.ink, halo: true });
+    txt(svg, W - m.r + 12, h.y, 'peak share · month', { size: 10, fill: C.mute });
+  });
+  const xs = D.months.map((_, i) => mx(i));
+  rows.forEach(({ t, y }) => {
+    const base = y + rh, sh = shades(famColor[t.family]);
+    el('rect', { x: m.l, y, width: pw, height: rh, fill: '#F3F0E8' }, svg);
+    for (let b = 0; b < NB; b++) {
+      if (t.peak <= b * B) break;
+      el('path', { d: poly(xs, t.share.map(v => base - clamp(v - b * B, 0, B) / B * rh), xs.map(() => base)), fill: sh[b], 'data-k': t.key }, svg);
+    }
+    line(svg, m.l, base, m.l + pw, base, { stroke: '#8E8A80', w: 0.8 });
+    el('circle', { cx: mx(t.peakIdx), cy: y - 2.4, r: 2, fill: C.ink }, svg);          // peak month, in the gap above the row
+    txt(svg, m.l - 10, y + rh / 2, t.short, { anchor: 'end', size: 11.5, fill: C.ink, weight: 500 });
+    txt(svg, W - m.r + 12, y + rh / 2, [[pct(t.peak), { 'font-weight': 600, fill: C.ink }], [' · ' + fmtMonth(t.peakIdx), { fill: C.mute }]], { size: 11 });
+  });
+  // key: how the bands fold
+  const ky = yEnd + 50;
+  txt(svg, m.l, ky + 7, 'Each row folds four 6-point bands on top of each other:', { size: 11, fill: C.ink2 });
+  let kx = m.l + 312;
+  FAM.forEach(f => {
+    shades(f.color).forEach((c, b) => el('rect', { x: kx + b * 17, y: ky, width: 17, height: 14, fill: c }, svg));
+    kx += 76;
+  });
+  kx = m.l + 312;
+  txt(svg, m.l + 312 + 4 * 76 + 6, ky + 7, 'lightest = 0–6%, then 6–12%, 12–18%, darkest = 18–24%; hue = family; ● = peak month', { size: 11, fill: C.mute });
+  const ex = byKey.metta, full = Math.floor(ex.peak / B);
+  txt(svg, m.l, ky + 27, `Worked example: ${ex.short}’s ${pct(ex.peak)} peak fills ${full} whole band${full === 1 ? '' : 's'} (${full * B} points) and reaches ${(ex.peak - full * B).toFixed(1)} points into the next, so shade ${full + 1} of 4 rises ${Math.round((ex.peak - full * B) / B * 100)}% of the way up the row.`, { size: 11, fill: C.mute });
+  monthHover(svg, m.l, pw, m.t + 14, yEnd, (i, px, py) => {
+    const row = rows.find(r => py >= r.y - 3 && py <= r.y + rh + 3);
+    if (!row) return null;
+    const t = row.t, band = Math.min(NB - 1, Math.floor(t.share[i] / B));
+    return `${sw(famColor[t.family])}<b>${t.label}</b><br><span class="m">${fmtMonth(i)} · ${t.family}</span><br>${pct(t.share[i])} of voices · rank ${t.rm[i]} of ${T.length}<br><span class="m">band ${band + 1} of ${NB} (${band * B}–${band * B + B}%)</span>`;
+  });
+}
+
+// ───────────────────────────── 8 · braided ─────────────────────────────
+const BRAIDED = ['ifs', 'jhanas', 'metta', 'felt_sense'];
+function drawBraid(plot, leg) {
+  const W = 1180, H = 490, m = { l: 46, r: 150, t: 26, b: 36 }, pw = W - m.l - m.r, ph = H - m.t - m.b, YM = 25;
+  const R = BRAIDED.map(k => byKey[k]);
+  legend(leg, R.map(t => [t.color, t.short]));
+  const svg = mk(plot, W, H);
+  const mx = i => m.l + i / (N - 1) * pw, yv = v => m.t + ph * (1 - v / YM);
+  for (let v = 0; v <= YM; v += 5) {
+    line(svg, m.l, yv(v), m.l + pw, yv(v), { stroke: C.grid });
+    txt(svg, m.l - 8, yv(v), v + (v === YM ? '%' : ''), { anchor: 'end', size: 11, fill: C.mute });
+  }
+  // breakpoints: every month plus every crossing between two curves
+  const at = (t, p) => { const i = Math.min(N - 2, Math.floor(p)), u = p - i; return t.share[i] + (t.share[i + 1] - t.share[i]) * u; };
+  const cuts = [];
+  for (let a = 0; a < R.length; a++) for (let b = a + 1; b < R.length; b++) for (let i = 0; i < N - 1; i++) {
+    const d0 = R[a].share[i] - R[b].share[i], d1 = R[a].share[i + 1] - R[b].share[i + 1];
+    if (d0 * d1 < 0) cuts.push(i + d0 / (d0 - d1));
+  }
+  cuts.sort((p, q) => p - q);
+  const ps = [...D.months.map((_, i) => i), ...cuts].sort((p, q) => p - q);
+  const env = R.map(() => []);
+  ps.forEach(p => R.map(t => at(t, p)).sort((u, v) => v - u).forEach((v, r) => env[r].push(v)));
+  const xs = ps.map(mx), defs = el('defs', {}, svg);
+  const bounds = [0, ...cuts, N - 1];
+  R.forEach((_, r) => {
+    // layer r sits between the r-th and (r+1)-th largest curve; its colour is whoever is r-th there
+    const grad = el('linearGradient', { id: 'braid' + r, gradientUnits: 'userSpaceOnUse', x1: mx(0), x2: mx(N - 1), y1: 0, y2: 0 }, defs);
+    for (let n = 0; n < bounds.length - 1; n++) {
+      if (bounds[n + 1] - bounds[n] < 1e-9) continue;
+      const mid = (bounds[n] + bounds[n + 1]) / 2;
+      const who = R.slice().sort((p, q) => at(q, mid) - at(p, mid))[r];
+      el('stop', { offset: bounds[n] / (N - 1), 'stop-color': who.color }, grad);
+      el('stop', { offset: bounds[n + 1] / (N - 1), 'stop-color': who.color }, grad);
+    }
+    el('path', { d: poly(xs, env[r].map(yv), (env[r + 1] || xs.map(() => 0)).map(yv)), fill: `url(#braid${r})`, 'fill-opacity': 0.72 }, svg);
+  });
+  // a continuous, heavier edge per modality keeps each curve traceable across the seams in the fill
+  const mxs = D.months.map((_, i) => mx(i));
+  R.forEach(t => el('path', { d: path(mxs, t.share.map(yv)), fill: 'none', stroke: C.bg, 'stroke-width': 4, 'stroke-linejoin': 'round' }, svg));
+  R.forEach(t => el('path', { d: path(mxs, t.share.map(yv)), fill: 'none', stroke: mix(t.color, '#000000', 0.3), 'stroke-width': 2.2, 'stroke-linejoin': 'round' }, svg));
+  line(svg, m.l, yv(0), m.l + pw, yv(0), { stroke: C.ink2 });
+  yearTicks(svg, mx, m.t, m.t + ph);
+  const ys = spread(R.map(t => yv(t.share[N - 1])), 15);
+  R.forEach((t, n) => {
+    el('rect', { x: mx(N - 1) + 8, y: ys[n] - 5, width: 10, height: 10, fill: t.color }, svg);
+    txt(svg, mx(N - 1) + 24, ys[n], [[t.short, { 'font-weight': 600, fill: C.ink }], [pct(t.share[N - 1]), { dx: 7, fill: C.mute }]], { size: 12 });
+  });
+  txt(svg, mx(N - 1) + 8, m.t - 12, 'Aug 2026', { size: 10.5, fill: C.mute });
+  R.forEach(t => {
+    // a peak that is not the highest curve sits inside the area of whichever curve is next above it
+    const above = R.filter(o => o.share[t.peakIdx] > t.peak).sort((p, q) => p.share[t.peakIdx] - q.share[t.peakIdx])[0];
+    const atEdge = t.peakIdx < 3;
+    txt(svg, mx(t.peakIdx) + (atEdge ? 4 : 0), yv(t.peak) - 11, `${t.short} ${pct(t.peak)}`, { anchor: atEdge ? 'start' : 'middle', size: 11, weight: 600, fill: above ? onFill(mix(C.bg, above.color, 0.72)) : C.ink, halo: !above });
+  });
+  monthHover(svg, m.l, pw, m.t, m.t + ph, i => `<b>${fmtMonth(i)}</b><table>`
+    + R.slice().sort((p, q) => q.share[i] - p.share[i]).map(t => `<tr><td>${sw(t.color)}${t.short}</td><td class="n">${pct(t.share[i])}</td><td class="n m">rank ${t.rm[i]}</td></tr>`).join('') + '</table>');
+}
+
+// ───────────────────────────── 9 · RankExplorer ─────────────────────────────
+function drawRankExplorer(plot, leg) {
+  const W = 1180, H = 640, m = { l: 52, r: 178, t: 108, b: 40 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const G = [{ name: 'Top 3', lo: 1, hi: 3, fill: '#C9C4B7' }, { name: 'Ranks 4–8', lo: 4, hi: 8, fill: '#DEDAD0' }, { name: 'Ranks 9–26', lo: 9, hi: 26, fill: '#EEEBE3' }];
+  const UP = '#2F6DB5', DOWN = '#C2410C', STAY = '#7C8088';
+  legend(leg, [[STAY, 'in the same rank group as last quarter'], [UP, 'moved up into the group from a lower rank group'], [DOWN, 'moved down into the group from a higher rank group']]);
+  const svg = mk(plot, W, H);
+  const X = j => m.l + 14 + j / (NQ - 1) * (pw - 28), yv = v => m.t + ph * (1 - v / 100);
+  const gi = r => G.findIndex(g => r >= g.lo && r <= g.hi);
+  const members = (g, j) => RANKQ[j].slice(g.lo - 1, g.hi).map(k => byKey[k]);
+  const tot = G.map(g => Q.map((_, j) => sum(members(g, j).map(t => t.q[j]))));
+  const base = G.map((_, n) => Q.map((__, j) => sum(tot.slice(0, n).map(a => a[j]))));
+  const xs = Q.map((_, j) => X(j)), xsE = [m.l, ...xs, m.l + pw], ext = a => [a[0], ...a, a[a.length - 1]];
+  [0, 25, 50, 75, 100].forEach(v => txt(svg, m.l - 8, yv(v), v + (v === 100 ? '%' : ''), { anchor: 'end', size: 11, fill: C.mute }));
+  G.forEach((g, n) => el('path', { d: poly(xsE, ext(base[n].map((b, j) => yv(b + tot[n][j]))), ext(base[n].map(yv))), fill: g.fill }, svg));
+  [25, 50, 75].forEach(v => line(svg, m.l, yv(v), m.l + pw, yv(v), { stroke: '#FFFFFF', w: 0.9, opacity: 0.7, dash: '2 4' }));
+  [0, 1].forEach(n => el('path', { d: path(xsE, ext(base[n].map((b, j) => yv(b + tot[n][j])))), fill: 'none', stroke: C.ink, 'stroke-width': 1.3 }, svg));
+  // change bars
+  const bw = 15;
+  for (let j = 1; j < NQ; j++) G.forEach((g, n) => {
+    const ms = members(g, j).map(t => ({ t, from: gi(t.rq[j - 1]) }));
+    const segs = [];
+    const push = (list, c, single) => {
+      if (!list.length) return;
+      if (single) list.forEach(o => segs.push({ v: o.t.q[j], c, k: o.t.key }));
+      else segs.push({ v: sum(list.map(o => o.t.q[j])), c, k: null, n: list.length });
+    };
+    // bottom of the bar touches the higher-ranked group, top touches the lower-ranked one
+    push(ms.filter(o => o.from < n), DOWN, true);
+    push(ms.filter(o => o.from === n), STAY, n < 2);
+    push(ms.filter(o => o.from > n), UP, true);
+    let v0 = base[n][j];
+    const inset = 3.5, y1 = yv(base[n][j]) - inset, y0 = yv(base[n][j] + tot[n][j]) + inset, sc = (y1 - y0) / tot[n][j];
+    let y = y1;
+    segs.forEach(sg => {
+      const h = sg.v * sc;
+      el('rect', { x: X(j) - bw / 2, y: y - h, width: bw, height: Math.max(0.6, h - (sg.k ? 1 : 0)), fill: sg.c, 'fill-opacity': sg.c === STAY ? 0.55 : 1, 'data-k': sg.k || undefined, 'data-j': j, 'data-n': n }, svg);
+      y -= h; v0 += sg.v;
+    });
+  });
+  // right-hand labels
+  G.forEach((g, n) => {
+    const j = NQ - 1, mid = yv(base[n][j] + tot[n][j] / 2);
+    txt(svg, m.l + pw + 12, mid - 8, g.name, { size: 12, weight: 700, fill: C.ink });
+    txt(svg, m.l + pw + 12, mid + 8, `${tot[n][0].toFixed(0)}% → ${tot[n][j].toFixed(0)}% of voices`, { size: 11, fill: C.mute });
+  });
+  const j8 = NQ - 1;
+  txt(svg, m.l + pw + 12, yv(base[1][j8] + tot[1][j8]), '← top-8 total', { size: 10.5, fill: C.ink2 });
+  txt(svg, m.l + pw + 12, yv(tot[0][j8]), '← top-3 total', { size: 10.5, fill: C.ink2 });
+  // who entered / left the top three
+  txt(svg, m.l, 12, 'Changes to the top three:', { size: 11, weight: 600, fill: C.ink });
+  for (let j = 1; j < NQ; j++) {
+    const now = RANKQ[j].slice(0, 3), was = RANKQ[j - 1].slice(0, 3);
+    const ins = now.filter(k => !was.includes(k)), outs = was.filter(k => !now.includes(k));
+    if (!ins.length) continue;
+    line(svg, X(j), m.t - 4, X(j), yv(100) + 2, { stroke: C.ink2, w: 0.8 });
+    txt(svg, X(j) + 3, m.t - 9, [[ins.map(k => byKey[k].short).join(', '), { fill: C.ink, 'font-weight': 600 }], [' in · ', { fill: C.mute }], [outs.map(k => byKey[k].short).join(', '), { fill: C.ink2 }], [' out', { fill: C.mute }]],
+      X(j) > m.l + pw - 140 ? { size: 10.5, rot: 20, anchor: 'end' } : { size: 10.5, rot: -32 });   // lean left, and flatter, at the right edge so a long label stays inside the frame
+  }
+  quarterTicks(svg, X, m.t + ph + 4);
+  line(svg, m.l, m.t + ph, m.l + pw, m.t + ph, { stroke: C.ink2 });
+  svg.addEventListener('mousemove', e => {
+    const [px, py] = pt(svg, e);
+    if (py < m.t || py > m.t + ph) { hideTip(); return; }
+    const j = clamp(Math.round((px - X(0)) / (X(NQ - 1) - X(0)) * (NQ - 1)), 0, NQ - 1);
+    const hit = e.target.closest('[data-k]');
+    let head = '';
+    if (hit) {
+      const t = byKey[hit.dataset.k], jj = +hit.dataset.j;
+      head = `${sw(t.color)}<b>${t.label}</b>: rank ${t.rq[jj]} (was ${t.rq[jj - 1]}) · ${pct(t.q[jj])}<br>`;
+    }
+    showTip(e, head + `<b>${qLabel(j)}</b><table>` + G.map((g, n) => `<tr><td><b>${g.name}</b> <span class="m">${n < 2 ? members(g, j).map(t => t.short).join(', ') : '18 modalities'}</span></td><td class="n">${pct(tot[n][j], 0)}</td></tr>`).join('') + '</table>');
+  });
+  svg.addEventListener('mouseleave', hideTip);
+}
+
+// facts used in subtitles
+const QNOTE = 'Quarters run from Q3 2019 (June 2019 alone is left out) to Q3 2026 (July and August only). Colour is family.';
+const everTop8 = T.filter(t => t.rq.some(r => r <= 8));
+const alwaysTop8 = T.filter(t => t.rq.every(r => r <= 8));
+const top8Tot = Q.map((_, j) => sum(RANKQ[j].slice(0, 8).map(k => byKey[k].q[j])));
+let slotChanges = 0;
+for (let j = 1; j < NQ; j++) slotChanges += RANKQ[j].slice(0, 8).filter(k => !RANKQ[j - 1].slice(0, 8).includes(k)).length;
+
+// ───────────────────────────── page ─────────────────────────────
+const CHARTS = [
+  {
+    id: 'original', nav: 'Original', title: 'The original: dynamically ranked top-eight stacked area',
+    sub: 'Band thickness is share, vertical order is rank, and the top edge is the combined share of whichever eight modalities are on show. Every rank change cuts a band and restarts it elsewhere.',
+    draw: plot => { const i = document.createElement('img'); i.src = 'original.png'; i.alt = 'Original ranked stacked area chart'; plot.appendChild(i); },
+    good: 'who is largest at any moment, and the combined weight of the top eight.',
+    cost: 'no modality can be followed through a rank change: Jhanas ends mid-stack in late 2023 and resumes at the top.',
+  },
+  {
+    id: 'ribbon', nav: '1 Ribbon', title: '1 · Ribbon chart',
+    sub: 'Top eight modalities in each quarter, stacked largest first; a ribbon ties each modality to itself in the next quarter. Thickness is share of voices; the grey block is the other 18 combined. ' + QNOTE,
+    draw: drawRibbon,
+    good: 'when one practice grows past another. Rank order and share are both readable at every quarter, and a modality stays one continuous shape while it is in the top eight.',
+    cost: 'quarterly columns blur exact timing; a modality still vanishes when it leaves the eight, and crossings near ties get busy.',
+  },
+  {
+    id: 'spindle', nav: '2 Spindle', title: '2 · Spindle diagram',
+    sub: 'One permanent lane per modality, all 26. Each band swells symmetrically around its centre line in proportion to its monthly share, on one thickness scale. Lanes are grouped by family and ordered by peak date.',
+    draw: drawSpindle,
+    good: 'the life story of each practice: a brief craze, a long plateau, a revival. Nothing appears or disappears, and small modalities get the same treatment as large ones.',
+    cost: 'comparing sizes across distant lanes is approximate, and nothing shows rank or how the shares add up.',
+  },
+  {
+    id: 'lines', nav: '3a Share lines', title: '3a · Share lines for IFS, Metta and Jhanas',
+    sub: 'IFS, Metta and Jhanas on a single percentage axis; the other 23 modalities sit behind in grey, with the ones that were largest early on named. Open circles mark every point where two of the three cross.',
+    draw: drawLines,
+    good: 'exactly when two lines cross and how far apart they are; the gap between two lines is the difference in share.',
+    cost: 'works for a handful of series only. Everything else becomes context.',
+  },
+  {
+    id: 'multiples', nav: '3b Small multiples', title: '3b · Small multiples, common scale',
+    sub: 'All 26 modalities, each in its own panel on the same 0 to 25% axis, grouped by family and ordered by peak date. The dot marks each peak.',
+    draw: drawMultiples,
+    good: 'the true shape and size of every curve, measured from a flat baseline. Hovering one panel reads the same month in all of them.',
+    cost: 'crossovers between panels have to be worked out by reading numbers; small modalities are near-flat on the shared scale.',
+  },
+  {
+    id: 'stack', nav: '4 Fixed stack', title: '4 · Fixed-order, family-grouped stack',
+    sub: 'All 26 modalities stacked to 100% in a permanent order: families together, largest family on the baseline, largest modality at the bottom of each family. The strip above names the largest modality in each period.',
+    draw: drawStack,
+    good: 'how the whole divides between the four families over time, while keeping the landscape look of the original with no breaks.',
+    cost: 'only the bottom band has a flat baseline, so individual trends above it are distorted by what lies beneath; which modality is largest has to be read off the strip.',
+  },
+  {
+    id: 'bump', nav: '5 Bump', title: '5 · Variable-width bump chart',
+    sub: 'Ranks 1 to 8 are fixed rows. Each modality traces its quarterly rank, and the line is as wide as its share. ' + QNOTE,
+    draw: drawBump,
+    good: 'rank over time: a move from fifth to first is one obvious diagonal, and the quarters when a modality enters or leaves the top eight are explicit.',
+    cost: 'width gives only a rough sense of magnitude, and near-ties swap rows for trivial differences.',
+  },
+  {
+    id: 'lasagna', nav: '6 Lasagna', title: '6 · Lasagna plot',
+    sub: 'One fixed row per modality, one cell per month, colour intensity for share (square-root scale so small modalities register). Grouped by family, ordered by peak date.',
+    draw: drawLasagna,
+    good: 'scanning all 26 at once for eras, absences and revivals in the least space.',
+    cost: 'small differences in share are hard to judge from colour; reading a value needs the hover.',
+  },
+  {
+    id: 'horizon', nav: '7 Horizon', title: '7 · Horizon chart',
+    sub: 'One thin row per modality. Each row is an area chart cut into four 6-point bands that are folded on top of one another, with darker shades for higher bands.',
+    draw: drawHorizon,
+    good: 'more of each curve’s shape than a heatmap in almost the same space; large modalities get dark cores, small ones stay pale.',
+    cost: 'readers have to learn how height and shade combine before the chart makes sense.',
+  },
+  {
+    id: 'braid', nav: '8 Braided', title: '8 · Braided graph',
+    sub: 'IFS, Jhanas, Metta and Felt Sense drawn as filled curves from a shared zero baseline. Wherever curves overlap, the smaller one is in front, so every upper edge is that modality’s actual share.',
+    draw: drawBraid,
+    good: 'a few series compared on a true baseline, with the weight of filled areas rather than thin lines.',
+    cost: 'near-ties leave only a sliver of the larger area showing, and it does not scale past four or five series.',
+  },
+  {
+    id: 'rankexplorer', nav: '9 RankExplorer', title: '9 · RankExplorer-style rank groups',
+    sub: `Bands are rank groups, not modalities: the top three, ranks 4 to 8, and the remaining 18. Bars show, quarter by quarter, how much of each group’s share belongs to members that were already in the group, moved up into it or moved down into it. The top-eight total stays between ${Math.min(...top8Tot).toFixed(0)}% and ${Math.max(...top8Tot).toFixed(0)}%, yet ${everTop8.length} of 26 modalities were in the top eight at some point and only ${alwaysTop8.length} (${alwaysTop8.map(t => t.short).join(', ')}) were there in every quarter. Q3 2019 is the baseline quarter, so its column has no bars.`,
+    draw: drawRankExplorer,
+    good: 'the question the original raises but cannot answer: is a steady top-eight total the same eight practices, or constant churn underneath?',
+    cost: 'individual histories are hard to follow, because the bands are rank groups.',
+  },
+];
+
+const params = new URLSearchParams(location.search);
+const only = params.get('only');
+if (params.get('shot')) document.body.classList.add('shot');
+const main = document.getElementById('main'), nav = document.getElementById('nav');
+CHARTS.forEach(c => {
+  if (only && c.id !== only) return;
+  const a = document.createElement('a'); a.href = '#' + c.id; a.textContent = c.nav; nav.appendChild(a);
+  const s = document.createElement('section'); s.className = 'chart'; s.id = c.id;
+  s.innerHTML = `<h2></h2><p class="sub"></p><div class="leg"></div><div class="plot"></div><div class="notes"><div><b>Easiest to see: </b><span class="g"></span></div><div><b>Tradeoff: </b><span class="c"></span></div></div>`;
+  s.querySelector('h2').textContent = c.title;
+  s.querySelector('.sub').textContent = c.sub;
+  s.querySelector('.g').textContent = c.good;
+  s.querySelector('.c').textContent = c.cost;
+  main.appendChild(s);
+  try { c.draw(s.querySelector('.plot'), s.querySelector('.leg')); }
+  catch (err) { console.error(c.id, err); s.querySelector('.plot').textContent = 'Failed to draw: ' + err.message; }
+});
+if (only) nav.style.display = 'none';
+document.body.dataset.h = Math.ceil(main.getBoundingClientRect().bottom + scrollY);   // read by shots.py
+})();
+</script>
+</body>
+</html>

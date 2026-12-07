@@ -1,0 +1,24 @@
+# community-archive-viz
+
+Redesigns of the ranked top-eight area chart of TPOT's contemplative practices,
+drawn from the TPOT techniques remix pack.
+
+## Chart variants
+
+`figures/variants/index.html` is a self-contained, hover-able gallery of nine
+redesigns (ribbon, spindle, share lines and small multiples, fixed stack,
+variable-width bump, lasagna, horizon, braid, RankExplorer). Static exports are
+in `figures/variants/png/`, and outside reviews of the first render are in
+`figures/variants/reviews/`.
+
+To rebuild:
+
+```sh
+unzip data/tpot-techniques-remix-pack.zip -d data/remix-pack
+uv run python -m community_archive_viz.variants.build   # writes figures/variants/index.html
+uv run python -m community_archive_viz.variants.shots   # PNG exports (needs Edge, run from WSL)
+```
+
+The source lives in `src/community_archive_viz/variants/`: `prep.py` shapes the
+data, `web/charts.js` draws the charts, `build.py` inlines everything into one
+HTML file.
