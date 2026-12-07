@@ -1,0 +1,10 @@
+// Static hosting for the chart gallery on Cloudflare Workers.
+// Deploy with: npx wrangler deploy
+// figures/variants/.assetsignore lists what is left out of the upload.
+{
+  "name": "tpot-contemplative-charts",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./figures/variants"
+  }
+}

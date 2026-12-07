@@ -19,6 +19,23 @@ uv run python -m community_archive_viz.variants.build   # writes figures/variant
 uv run python -m community_archive_viz.variants.shots   # PNG exports (needs Edge, run from WSL)
 ```
 
+## Hosting
+
+The gallery is served from Cloudflare Workers static assets at
+https://tpot-contemplative-charts.deklanw.workers.dev. `wrangler.jsonc` points
+at `figures/variants/`, and `figures/variants/.assetsignore` keeps the reviews
+out of the upload. To publish an update after rebuilding:
+
+```sh
+npx wrangler deploy
+```
+
+From Windows PowerShell with the repo on the WSL drive, wrangler cannot start
+in a `\\wsl.localhost\...` folder, so run it from a `C:\` folder and pass the
+repo path with `--cwd`.
+
+## Source
+
 The source lives in `src/community_archive_viz/variants/`: `prep.py` shapes the
 data, `web/charts.js` draws the charts, `build.py` inlines everything into one
 HTML file.

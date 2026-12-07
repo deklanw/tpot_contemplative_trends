@@ -12,5 +12,8 @@ wheels/
 # Extracted copy of data/tpot-techniques-remix-pack.zip (see README)
 data/remix-pack/
 
+# Wrangler's local cache
+.wrangler/
+
 # Windows download markers
 *:Zone.Identifier
